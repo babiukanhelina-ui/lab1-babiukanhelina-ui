@@ -1,83 +1,94 @@
-# Лабораторна робота №2 — варіант 2
+# Лабораторна робота № 2 — варіант 2
 
-## Enum, Record та Switch
+## Тема
 
-**Предметна область:** бронювання столиків у ресторані (ua.restaurant).
+**Enum, Record та Switch.** Предметна область — система бронювання столиків у ресторані (`ua.restaurant`).
 
-У цій роботі ЛР1 перероблено відповідно до вимог щодо enum, record і switch-виразів.
+## Призначення роботи
+
+Продемонструвати використання `enum`, незмінних моделей `record`, компактних конструкторів, `switch`-виразів і розділення незмінних та змінюваних об'єктів предметної області.
+
+## Реалізований функціонал
+
+### 1. Перелічувані типи (`enum`)
+
+- `TableZone`: `MAIN_HALL`, `TERRACE`, `VIP`, `BAR`; кожна константа має поле `displayName`.
+- `ReservationStatus`: `PENDING`, `CONFIRMED`, `SEATED`, `COMPLETED`, `CANCELLED`; поле `terminal` визначає кінцеві статуси.
+- `Main` демонструє `values()`, `valueOf()`, порівняння через `==` і перехоплення помилки для неправильного значення.
+
+### 2. Записи (`record`)
+
+- `Customer(String phone, String name, String email)` — незмінна модель клієнта.
+- `RestaurantTable(int tableNumber, int capacity, TableZone zone)` — незмінна модель столика.
+- Обидва записи перевіряють компоненти у компактних конструкторах.
+- Для доступу використовуються згенеровані методи компонентів: `phone()`, `name()`, `email()`, `tableNumber()`, `capacity()`, `zone()`.
+- У `Main` показано автоматично згенеровані `equals()`, `hashCode()`, `toString()` і поведінку `HashSet`.
+
+### 3. Змінювані класи
+
+- `Reservation` — звичайний клас, оскільки статус бронювання змінюється.
+- `RestaurantOrder` — звичайний клас, оскільки знижка може змінюватися.
+- Identity бронювання визначається номером столика, датою, часом початку та завершення. Клієнт, кількість гостей і статус не змінюють ідентичність часового слота.
+- Identity замовлення визначається номером `orderId`.
+- `BaseEntity` і `createdAt` не використовуються: вони не потрібні цій доменній моделі, а записи не успадковують звичайні класи.
+
+### 4. Switch-вирази
+
+У `RestaurantUtils` реалізовано два вичерпні `switch`-вирази без гілки `default`:
+
+- `zoneDescription(TableZone)` повертає опис усіх зон ресторану.
+- `availableAction(ReservationStatus)` повертає дію, доступну для поточного статусу бронювання.
+
+### 5. Перевірки та обчислення
+
+- Номер столика: 1–200; місткість: 1–20; кількість гостей: 1–місткість.
+- Час завершення має бути пізніше часу початку.
+- Телефон та ім'я мають бути непорожніми; телефон нормалізується від пробілів, дужок і дефісів.
+- Email має бути непорожнім і містити `@`; пробіли нормалізуються, регістр приводиться до нижнього.
+- Сума замовлення не може бути від'ємною або нескінченною; знижка має бути в межах 0–сума замовлення.
+- `durationMinutes(Reservation)` обчислює тривалість бронювання.
+- `finalAmount(RestaurantOrder)` обчислює суму після знижки.
+
+`ValidationHelper` і `FormatHelper` мають package-private доступ. Зовнішній код використовує публічний фасад `RestaurantUtils`.
 
 ## Структура проєкту
 
 ```text
-src/main/java/
-└── ua/restaurant/
-    ├── Main.java
-    ├── model/
-    │   ├── Customer.java             record
-    │   ├── RestaurantTable.java      record
-    │   ├── Reservation.java          mutable class
-    │   ├── RestaurantOrder.java      mutable class
-    │   ├── TableZone.java            enum
-    │   └── ReservationStatus.java    enum
-    └── util/
-        ├── ValidationHelper.java     package-private
-        ├── FormatHelper.java         package-private
-        └── RestaurantUtils.java      public
+src/
+├── main/java/ua/restaurant/
+│   ├── Main.java
+│   ├── model/
+│   │   ├── Customer.java
+│   │   ├── Reservation.java
+│   │   ├── ReservationStatus.java
+│   │   ├── RestaurantOrder.java
+│   │   ├── RestaurantTable.java
+│   │   └── TableZone.java
+│   └── util/
+│       ├── FormatHelper.java
+│       ├── RestaurantUtils.java
+│       └── ValidationHelper.java
+└── verification/java/ua/restaurant/
+    └── DomainVerification.java
 ```
 
-## Enum
+## Збірка, перевірка та запуск
 
-- TableZone: MAIN_HALL, TERRACE, VIP, BAR; кожна константа має власну назву для відображення.
-- ReservationStatus: PENDING, CONFIRMED, SEATED, COMPLETED, CANCELLED; поле terminal показує, чи є статус кінцевим.
-
-Поля zone та status мають типи enum, тому довільний рядок не можна передати в конструктор або сеттер. Окрема перевірка рядка на входження до Set більше не потрібна. Спроба valueOf із неправильним рядком демонструється в Main через try/catch.
-
-## Record і класи зі змінюваним станом
-
-- Customer — record: усі компоненти задаються під час створення.
-- RestaurantTable — record: номер, місткість і зона після створення не змінюються.
-- Reservation — звичайний клас, оскільки status може змінюватися.
-- RestaurantOrder — звичайний клас, оскільки discountAmount може змінюватися.
-
-Валідація Customer і RestaurantTable виконується в компактних конструкторах. Геттери, equals, hashCode і toString у записах не перевизначаються: компілятор генерує їх автоматично, а компоненти доступні через phone(), name(), email(), tableNumber(), capacity() і zone().
-
-BaseEntity видалено, а createdAt не зберігається. Записи не можуть успадковувати звичайний клас; поле часу створення не є частиною доменного профілю й не потрібне для обчислюваних методів цієї роботи.
-
-Для Reservation збережено складену identity з ЛР1: номер столика, дата, час початку й час завершення. Клієнт, статус і кількість гостей не змінюють ідентичність часового слота.
-
-## Switch-вирази
-
-У RestaurantUtils реалізовано:
-- zoneDescription(TableZone) — вичерпний switch-вираз за всіма значеннями TableZone, без default.
-- availableAction(ReservationStatus) — повертає доступну дію для поточного статусу бронювання.
-
-## Обчислювані методи
-
-- durationMinutes(Reservation) — тривалість бронювання в хвилинах.
-- finalAmount(RestaurantOrder) — сума замовлення мінус знижка.
-
-ValidationHelper і FormatHelper залишаються package-private, а RestaurantUtils — публічним фасадом для Main.
-
-## Як зібрати і запустити
-
-Потрібен JDK 21. У PowerShell у корені проєкту виконайте:
+Потрібен **JDK 21**. У PowerShell у корені проєкту виконайте:
 
 ```powershell
 .\gradlew.bat clean build
 .\gradlew.bat run
 ```
 
-У Linux/macOS:
+`build` компілює код з `-Xlint:all` і `-Werror`, а також запускає самодостатні перевірки через задачу `verifyDomain`. Перевірки окремо можна запустити так:
 
-```bash
-./gradlew clean build
-./gradlew run
+```powershell
+.\gradlew.bat verifyDomain
 ```
 
-## Частина про AI
+У Linux/macOS використовуйте `./gradlew` замість `gradlew.bat`.
 
-Опис використання AI, ключового промпту, перевірок і внесених виправлень наведено у файлі AI.md.
+## Використання AI
 
-## Здача
-
-Робоча гілка: lab2. Pull request: lab2 → main.
+Опис використання AI, основних рішень і перевірок наведено у файлі [AI.md](AI.md).
