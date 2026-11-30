@@ -1,12 +1,14 @@
 package ua.restaurant.model;
 
-import ua.common.BaseEntity;
 import ua.restaurant.util.RestaurantUtils;
 
 import java.util.Objects;
 
-/** Order linked to a reservation. Natural identity: order ID. */
-public class RestaurantOrder extends BaseEntity {
+/**
+ * Mutable order because its discount amount can change.
+ * Natural identity is the externally assigned order ID.
+ */
+public class RestaurantOrder {
 
     private final String orderId;
     private final Reservation reservation;
@@ -15,7 +17,6 @@ public class RestaurantOrder extends BaseEntity {
 
     public RestaurantOrder(String orderId, Reservation reservation,
                            double totalAmount, double discountAmount) {
-        super();
         this.orderId = RestaurantUtils.requireNotBlank(orderId, "Order ID");
         this.reservation = RestaurantUtils.requireNotNull(reservation, "Reservation");
         this.totalAmount = RestaurantUtils.requireNonNegative(totalAmount, "Total amount");
@@ -65,10 +66,9 @@ public class RestaurantOrder extends BaseEntity {
         return "RestaurantOrder{" +
                 "orderId='" + orderId + '\'' +
                 ", reservationDate=" + reservation.getReservationDate() +
-                ", tableNumber=" + reservation.getTable().getTableNumber() +
+                ", tableNumber=" + reservation.getTable().tableNumber() +
                 ", totalAmount=" + RestaurantUtils.formatMoney(totalAmount) +
                 ", discountAmount=" + RestaurantUtils.formatMoney(discountAmount) +
-                ", createdAt=" + createdAt +
                 '}';
     }
 }
