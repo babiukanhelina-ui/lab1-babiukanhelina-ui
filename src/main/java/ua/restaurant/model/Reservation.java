@@ -1,6 +1,5 @@
 package ua.restaurant.model;
 
-import ua.common.BaseEntity;
 import ua.restaurant.util.RestaurantUtils;
 
 import java.time.LocalDate;
@@ -8,10 +7,10 @@ import java.time.LocalTime;
 import java.util.Objects;
 
 /**
- * Reservation of a restaurant table.
- * Identity is the booking slot: table + date + start time + end time.
+ * Mutable reservation because its status can change during its lifecycle.
+ * Identity is the table number and the reserved time slot.
  */
-public class Reservation extends BaseEntity {
+public class Reservation {
 
     private final Customer customer;
     private final RestaurantTable table;
@@ -19,12 +18,11 @@ public class Reservation extends BaseEntity {
     private final LocalTime startTime;
     private final LocalTime endTime;
     private final int guestCount;
-    private String status;
+    private ReservationStatus status;
 
-    /** Private constructor: reservations are created using {@link #of(...)}. */
-    private Reservation(Customer customer, RestaurantTable table, LocalDate reservationDate,
-                        LocalTime startTime, LocalTime endTime, int guestCount, String status) {
-        super();
+    public Reservation(Customer customer, RestaurantTable table, LocalDate reservationDate,
+                       LocalTime startTime, LocalTime endTime, int guestCount,
+                       ReservationStatus status) {
         this.customer = RestaurantUtils.requireNotNull(customer, "Customer");
         this.table = RestaurantUtils.requireNotNull(table, "Restaurant table");
         this.reservationDate = RestaurantUtils.requireNotNull(reservationDate, "Reservation date");
@@ -36,14 +34,8 @@ public class Reservation extends BaseEntity {
                             + this.endTime + " (start=" + this.startTime + ")");
         }
         this.guestCount = RestaurantUtils.requireInRange(
-                guestCount, 1, table.getCapacity(), "Guest count");
+                guestCount, 1, table.capacity(), "Guest count");
         setStatus(status);
-    }
-
-    public static Reservation of(Customer customer, RestaurantTable table, LocalDate reservationDate,
-                                 LocalTime startTime, LocalTime endTime, int guestCount, String status) {
-        return new Reservation(customer, table, reservationDate,
-                startTime, endTime, guestCount, status);
     }
 
     public Customer getCustomer() {
@@ -70,12 +62,12 @@ public class Reservation extends BaseEntity {
         return guestCount;
     }
 
-    public String getStatus() {
+    public ReservationStatus getStatus() {
         return status;
     }
 
-    public final void setStatus(String status) {
-        this.status = RestaurantUtils.validateReservationStatus(status);
+    public final void setStatus(ReservationStatus status) {
+        this.status = RestaurantUtils.requireNotNull(status, "Reservation status");
     }
 
     @Override
@@ -87,7 +79,7 @@ public class Reservation extends BaseEntity {
             return false;
         }
         Reservation that = (Reservation) object;
-        return table.equals(that.table)
+        return table.tableNumber() == that.table.tableNumber()
                 && reservationDate.equals(that.reservationDate)
                 && startTime.equals(that.startTime)
                 && endTime.equals(that.endTime);
@@ -95,20 +87,19 @@ public class Reservation extends BaseEntity {
 
     @Override
     public int hashCode() {
-        return Objects.hash(table, reservationDate, startTime, endTime);
+        return Objects.hash(table.tableNumber(), reservationDate, startTime, endTime);
     }
 
     @Override
     public String toString() {
         return "Reservation{" +
-                "customer=" + customer.getName() +
-                ", table=" + table.getTableNumber() +
+                "customer=" + customer.name() +
+                ", tableNumber=" + table.tableNumber() +
                 ", reservationDate=" + reservationDate +
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
                 ", guestCount=" + guestCount +
-                ", status='" + status + '\'' +
-                ", createdAt=" + createdAt +
+                ", status=" + status +
                 '}';
     }
 }
