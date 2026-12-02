@@ -13,6 +13,14 @@ application {
     mainClass = 'ua.restaurant.Main'
 }
 
+sourceSets {
+    verification {
+        java.srcDir 'src/verification/java'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += output + compileClasspath
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xlint:all', '-Werror']
@@ -20,4 +28,16 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.withType(JavaExec).configureEach {
     defaultCharacterEncoding = 'UTF-8'
+}
+
+tasks.register('verifyDomain', JavaExec) {
+    group = 'verification'
+    description = 'Runs dependency-free checks for the restaurant domain model.'
+    dependsOn tasks.named('verificationClasses')
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'ua.restaurant.DomainVerification'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('verifyDomain')
 }

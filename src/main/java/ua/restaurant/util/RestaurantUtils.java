@@ -1,19 +1,16 @@
 package ua.restaurant.util;
 
 import ua.restaurant.model.Reservation;
+import ua.restaurant.model.ReservationStatus;
 import ua.restaurant.model.RestaurantOrder;
+import ua.restaurant.model.TableZone;
 
 import java.time.Duration;
-import java.util.Set;
+import java.util.Arrays;
 import java.util.regex.Pattern;
 
 /** Public API for restaurant-domain validation, normalization and calculations. */
 public final class RestaurantUtils {
-
-    // Package-private constants: available to classes in ua.restaurant.util only.
-    static final Set<String> TABLE_ZONES = Set.of("MAIN_HALL", "TERRACE", "VIP", "BAR");
-    static final Set<String> RESERVATION_STATUSES =
-            Set.of("PENDING", "CONFIRMED", "SEATED", "COMPLETED", "CANCELLED");
 
     private static final Pattern EMAIL_AT_PATTERN = Pattern.compile("@");
 
@@ -77,25 +74,30 @@ public final class RestaurantUtils {
         return email;
     }
 
-    public static String validateZone(String value) {
-        String zone = normalizeUpper(value, "Zone");
-        if (!TABLE_ZONES.contains(zone)) {
-            throw new IllegalArgumentException(
-                    "Zone expected one of " + TABLE_ZONES + ", got: '" + value + "'");
-        }
-        return zone;
+    /** Returns a user-facing description for every table zone. */
+    public static String zoneDescription(TableZone zone) {
+        TableZone checked = ValidationHelper.requireNotNull(zone, "Table zone");
+        return switch (checked) {
+            case MAIN_HALL -> "Головна зала ресторану";
+            case TERRACE -> "Відкрита тераса";
+            case VIP -> "Окрема VIP-зона";
+            case BAR -> "Місця біля бару";
+        };
     }
 
-    public static String validateReservationStatus(String value) {
-        String status = normalizeUpper(value, "Reservation status");
-        if (!RESERVATION_STATUSES.contains(status)) {
-            throw new IllegalArgumentException(
-                    "Reservation status expected one of " + RESERVATION_STATUSES
-                            + ", got: '" + value + "'");
-        }
-        return status;
+    /** Returns the action available for the current reservation status. */
+    public static String availableAction(ReservationStatus status) {
+        ReservationStatus checked =
+                ValidationHelper.requireNotNull(status, "Reservation status");
+        return switch (checked) {
+            case PENDING -> "Підтвердити або скасувати бронювання";
+            case CONFIRMED -> "Посадити гостей або скасувати бронювання";
+            case SEATED -> "Завершити обслуговування";
+            case COMPLETED, CANCELLED -> "Подальші дії недоступні";
+        };
     }
 
+    /** Formats an amount using two decimal places. */
     public static String formatMoney(double amount) {
         ValidationHelper.requireFinite(amount, "Amount");
         return FormatHelper.formatMoney(amount);
@@ -114,14 +116,13 @@ public final class RestaurantUtils {
     }
 
     /**
-     * A visible demonstration called from Main. This method can access package-private
-     * ValidationHelper, FormatHelper and package-private constants because it belongs
-     * to the same package. Main itself cannot access those members directly.
+     * Demonstrates package-private access inside this package.
+     * Main can call this public facade but cannot access the helpers directly.
      */
     public static String packagePrivateAccessDemonstration() {
         String checked = ValidationHelper.requireNotBlank("  package scope  ", "Demo value");
         String normalized = FormatHelper.normalizeUpper(checked);
-        return "ValidationHelper + FormatHelper + TABLE_ZONES -> " + normalized
-                + "; known zones=" + TABLE_ZONES;
+        return "ValidationHelper + FormatHelper + TableZone -> " + normalized
+                + "; допустимі зони=" + Arrays.toString(TableZone.values());
     }
 }

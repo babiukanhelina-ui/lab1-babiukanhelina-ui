@@ -1,111 +1,94 @@
-# Лабораторна робота №1 — варіант 2
+# Лабораторна робота № 2 — варіант 2
 
-Основи Java та модифікатори доступу.
+## Тема
 
-![build](https://github.com/Java-Fall2026/lab1-babiukanhelina-ui/actions/workflows/build.yml/badge.svg)
+**Enum, Record та Switch.** Предметна область — система бронювання столиків у ресторані (`ua.restaurant`).
 
-- Умова: https://github.com/Java-Univer-2025/Java-Univer-2025.github.io/blob/main/lab-01/README.md
-- Домени та поля: https://github.com/Java-Univer-2025/Java-Univer-2025.github.io/blob/main/lab-01/tasks_2025_domains.md
+## Призначення роботи
 
-## Предметна область
+Продемонструвати використання `enum`, незмінних моделей `record`, компактних конструкторів, `switch`-виразів і розділення незмінних та змінюваних об'єктів предметної області.
 
-Варіант 2 — **бронювання столиків у ресторані** (`ua.restaurant`). Реалізовано чотири сутності з профілю: `Customer`, `RestaurantTable`, `Reservation`, `RestaurantOrder`.
+## Реалізований функціонал
 
-## Структура
+### 1. Перелічувані типи (`enum`)
+
+- `TableZone`: `MAIN_HALL`, `TERRACE`, `VIP`, `BAR`; кожна константа має поле `displayName`.
+- `ReservationStatus`: `PENDING`, `CONFIRMED`, `SEATED`, `COMPLETED`, `CANCELLED`; поле `terminal` визначає кінцеві статуси.
+- `Main` демонструє `values()`, `valueOf()`, порівняння через `==` і перехоплення помилки для неправильного значення.
+
+### 2. Записи (`record`)
+
+- `Customer(String phone, String name, String email)` — незмінна модель клієнта.
+- `RestaurantTable(int tableNumber, int capacity, TableZone zone)` — незмінна модель столика.
+- Обидва записи перевіряють компоненти у компактних конструкторах.
+- Для доступу використовуються згенеровані методи компонентів: `phone()`, `name()`, `email()`, `tableNumber()`, `capacity()`, `zone()`.
+- У `Main` показано автоматично згенеровані `equals()`, `hashCode()`, `toString()` і поведінку `HashSet`.
+
+### 3. Змінювані класи
+
+- `Reservation` — звичайний клас, оскільки статус бронювання змінюється.
+- `RestaurantOrder` — звичайний клас, оскільки знижка може змінюватися.
+- Identity бронювання визначається номером столика, датою, часом початку та завершення. Клієнт, кількість гостей і статус не змінюють ідентичність часового слота.
+- Identity замовлення визначається номером `orderId`.
+- `BaseEntity` і `createdAt` не використовуються: вони не потрібні цій доменній моделі, а записи не успадковують звичайні класи.
+
+### 4. Switch-вирази
+
+У `RestaurantUtils` реалізовано два вичерпні `switch`-вирази без гілки `default`:
+
+- `zoneDescription(TableZone)` повертає опис усіх зон ресторану.
+- `availableAction(ReservationStatus)` повертає дію, доступну для поточного статусу бронювання.
+
+### 5. Перевірки та обчислення
+
+- Номер столика: 1–200; місткість: 1–20; кількість гостей: 1–місткість.
+- Час завершення має бути пізніше часу початку.
+- Телефон та ім'я мають бути непорожніми; телефон нормалізується від пробілів, дужок і дефісів.
+- Email має бути непорожнім і містити `@`; пробіли нормалізуються, регістр приводиться до нижнього.
+- Сума замовлення не може бути від'ємною або нескінченною; знижка має бути в межах 0–сума замовлення.
+- `durationMinutes(Reservation)` обчислює тривалість бронювання.
+- `finalAmount(RestaurantOrder)` обчислює суму після знижки.
+
+`ValidationHelper` і `FormatHelper` мають package-private доступ. Зовнішній код використовує публічний фасад `RestaurantUtils`.
+
+## Структура проєкту
 
 ```text
-src/main/java/
-├── ua/common/BaseEntity.java          готовий клас, не змінюйте
-└── ua/restaurant/
-    ├── Main.java                      демонстраційний клас
-    ├── model/
-    │   ├── Customer.java
-    │   ├── RestaurantTable.java
-    │   ├── Reservation.java
-    │   └── RestaurantOrder.java
-    └── util/
-        ├── ValidationHelper.java      package-private
-        ├── FormatHelper.java          package-private
-        └── RestaurantUtils.java       public
+src/
+├── main/java/ua/restaurant/
+│   ├── Main.java
+│   ├── model/
+│   │   ├── Customer.java
+│   │   ├── Reservation.java
+│   │   ├── ReservationStatus.java
+│   │   ├── RestaurantOrder.java
+│   │   ├── RestaurantTable.java
+│   │   └── TableZone.java
+│   └── util/
+│       ├── FormatHelper.java
+│       ├── RestaurantUtils.java
+│       └── ValidationHelper.java
+└── verification/java/ua/restaurant/
+    └── DomainVerification.java
 ```
 
-`BaseEntity.java` залишено без змін. Усі чотири сутності успадковують `BaseEntity` та викликають `super()`.
+## Збірка, перевірка та запуск
 
-## Поля та правила доменного профілю
-
-- `Customer`: `phone` — непорожній 🔑; `name` — непорожній; `email` — непорожній і містить `@`.
-- `RestaurantTable`: `tableNumber` — від 1 до 200 🔑; `capacity` — від 1 до 20; `zone` — `MAIN_HALL`, `TERRACE`, `VIP`, `BAR`.
-- `Reservation`: `customer` і `table` — не `null`; `reservationDate`, `startTime`, `endTime` — не `null`; `endTime` пізніше `startTime`; `guestCount` — від 1 до місткості столика; `status` ✎ — `PENDING`, `CONFIRMED`, `SEATED`, `COMPLETED`, `CANCELLED`.
-- `RestaurantOrder`: `orderId` — непорожній 🔑; `reservation` — не `null`; `totalAmount` — не менше 0; `discountAmount` ✎ — від 0 до `totalAmount`.
-
-Для `Reservation`, яка позначена в профілі як сутність без готового ключа 🔑❓, обрано складену identity: **столик + дата + час початку + час завершення**. Два бронювання вважаються рівними, якщо вони описують той самий часовий слот того самого столика; клієнт, статус і кількість гостей не змінюють identity слота.
-
-## Модифікатори доступу та створення об'єктів
-
-- Поля сутностей — `private`; сеттери є лише для полів із позначкою ✎: `Reservation.status` і `RestaurantOrder.discountAmount`.
-- `Customer` і `Reservation` мають `private` конструктори та публічні фабричні методи `of(...)`.
-- `RestaurantTable` і `RestaurantOrder` створюються публічними конструкторами.
-- `ValidationHelper` і `FormatHelper` — package-private; `RestaurantUtils` — `public`.
-- Переліки нормалізуються до `UPPERCASE`; помилки валідації кидають `IllegalArgumentException` з очікуваним і отриманим значеннями.
-- Кожна сутність реалізує `equals()`, `hashCode()` і `toString()`; `createdAt` не входить до identity.
-
-## Обчислювані методи
-
-- `RestaurantUtils.durationMinutes(Reservation)` — тривалість бронювання у хвилинах.
-- `RestaurantUtils.finalAmount(RestaurantOrder)` — сума замовлення мінус знижка.
-
-## Як зібрати і запустити
-
-Потрібен **JDK 21**. Перевірте в PowerShell:
-
-```powershell
-java -version
-javac -version
-```
-
-У Windows відкрийте PowerShell у кореневій папці проєкту, де розташовано `gradlew.bat`, і виконайте:
+Потрібен **JDK 21**. У PowerShell у корені проєкту виконайте:
 
 ```powershell
 .\gradlew.bat clean build
 .\gradlew.bat run
 ```
 
-У Linux/macOS:
+`build` компілює код з `-Xlint:all` і `-Werror`, а також запускає самодостатні перевірки через задачу `verifyDomain`. Перевірки окремо можна запустити так:
 
-```bash
-./gradlew clean build
-./gradlew run
+```powershell
+.\gradlew.bat verifyDomain
 ```
 
-Перед запуском у `build.gradle` налаштовано:
+У Linux/macOS використовуйте `./gradlew` замість `gradlew.bat`.
 
-```groovy
-application {
-    mainClass = 'ua.restaurant.Main'
-}
-```
+## Використання AI
 
-## Частина про AI
-
-Відомості про використання AI, недоліки первинної версії, внесені виправлення та критичну оцінку наведено у файлі `AI.md`.
-
-## GitHub Actions
-
-Після кожного push запускається workflow `.github/workflows/build.yml`, який встановлює Temurin JDK 21 і виконує `./gradlew build --no-daemon`. Зелений бейдж вище означає, що CI-збірка пройшла.
-
-## Чекліст здачі
-
-- [x] Усі сутності успадковують `BaseEntity` та викликають `super()`.
-- [x] Поля приватні; сеттери лише для позначених у профілі `✎`.
-- [x] Два класи мають приватні конструктори й фабричні `of(...)`.
-- [x] Валідація в конструкторах і сеттерах повідомляє очікуване та отримане значення.
-- [x] `ValidationHelper` і `FormatHelper` — package-private; `RestaurantUtils` — public.
-- [x] Реалізовано два обчислювані методи з профілю.
-- [x] Кожна сутність має `equals()`, `hashCode()`, `toString()`.
-- [x] `Main` демонструє успішні та невдалі сценарії.
-- [x] `AI.md` заповнено.
-- [ ] Зелений бейдж GitHub Actions після push.
-
-## Здача
-
-Код у цьому репозиторії + захист 5 хвилин. Без захисту робота не зарахована.
+Опис використання AI, основних рішень і перевірок наведено у файлі [AI.md](AI.md).
