@@ -30,7 +30,7 @@ public final class Main {
         }
 
         AppProperties appProperties = new AppProperties(properties);
-        int configuredPort = Integer.parseInt(properties.getProperty("server.port", "8080"));
+        int configuredPort = appProperties.port("server.port");
         Path tablesPath = appProperties.path("tables.path");
         Path ordersPath = appProperties.path("orders.path");
         Path savedTables = appProperties.path("saved.tables.path");
