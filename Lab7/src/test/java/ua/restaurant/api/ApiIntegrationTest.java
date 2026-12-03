@@ -79,14 +79,14 @@ class ApiIntegrationTest {
 
     @Test void postCreatesAndReturnsLocation() throws Exception {
         var response = send("POST", "/api/tables",
-                "{\"tableNumber\":3,\"capacity\":4,\"zone\":\"MAIN\"}", "application/json");
+                "{\"tableNumber\":3,\"capacity\":4,\"zone\":\"MAIN_HALL\"}", "application/json");
         assertEquals(201, response.statusCode());
         assertTrue(response.headers().firstValue("Location").orElse("").endsWith("/3"));
         assertEquals(200, send("GET", "/api/tables/3", null, null).statusCode());
     }
 
     @Test void duplicatePostReturnsConflict() throws Exception {
-        String body = "{\"tableNumber\":3,\"capacity\":4,\"zone\":\"MAIN\"}";
+        String body = "{\"tableNumber\":3,\"capacity\":4,\"zone\":\"MAIN_HALL\"}";
         assertEquals(201, send("POST", "/api/tables", body, "application/json").statusCode());
         assertEquals(409, send("POST", "/api/tables", body, "application/json").statusCode());
     }
@@ -109,14 +109,14 @@ class ApiIntegrationTest {
 
     @Test void putReplacesExistingItem() throws Exception {
         var response = send("PUT", "/api/tables/1",
-                "{\"tableNumber\":1,\"capacity\":5,\"zone\":\"MAIN\"}", "application/json");
+                "{\"tableNumber\":1,\"capacity\":5,\"zone\":\"MAIN_HALL\"}", "application/json");
         assertEquals(200, response.statusCode());
         assertEquals(5, tables.findByIdentity("1").orElseThrow().capacity());
     }
 
     @Test void putRejectsIdentityMismatch() throws Exception {
         assertEquals(400, send("PUT", "/api/tables/1",
-                "{\"tableNumber\":2,\"capacity\":5,\"zone\":\"MAIN\"}", "application/json").statusCode());
+                "{\"tableNumber\":2,\"capacity\":5,\"zone\":\"MAIN_HALL\"}", "application/json").statusCode());
     }
 
     @Test void deleteReturnsNoContentAndRemovesItem() throws Exception {
@@ -163,7 +163,7 @@ class ApiIntegrationTest {
     }
 
     @Test void concurrentDuplicatePostsHaveExactlyOneWinner() throws Exception {
-        String body = "{\"tableNumber\":77,\"capacity\":4,\"zone\":\"MAIN\"}";
+        String body = "{\"tableNumber\":77,\"capacity\":4,\"zone\":\"MAIN_HALL\"}";
         try (var executor = Executors.newFixedThreadPool(8)) {
             List<java.util.concurrent.Future<Integer>> results = new ArrayList<>();
             for (int i = 0; i < 8; i++) {
