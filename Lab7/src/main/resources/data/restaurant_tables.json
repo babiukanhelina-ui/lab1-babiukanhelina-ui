@@ -1,0 +1,5 @@
+[
+  {"tableNumber": 1, "capacity": 2, "zone": "MAIN_HALL"},
+  {"tableNumber": 2, "capacity": 4, "zone": "TERRACE"},
+  {"tableNumber": 3, "capacity": 6, "zone": "VIP"}
+]

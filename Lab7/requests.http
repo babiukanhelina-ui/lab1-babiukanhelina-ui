@@ -7,7 +7,7 @@ GET {{base}}/api/tables
 GET {{base}}/api/tables?sort=capacity&order=DESC&limit=10&offset=0
 
 ### Filter tables
-GET {{base}}/api/tables?zone=MAIN&minCapacity=2&maxCapacity=8&q=1
+GET {{base}}/api/tables?zone=MAIN_HALL&minCapacity=2&maxCapacity=8&q=1
 
 ### Table statistics
 GET {{base}}/api/tables/stats
@@ -25,13 +25,13 @@ GET {{base}}/api/tables?sort=unknown
 POST {{base}}/api/tables
 Content-Type: application/json
 
-{"tableNumber":99,"capacity":4,"zone":"MAIN"}
+{"tableNumber":99,"capacity":4,"zone":"MAIN_HALL"}
 
 ### Duplicate table (409 after first request)
 POST {{base}}/api/tables
 Content-Type: application/json
 
-{"tableNumber":99,"capacity":4,"zone":"MAIN"}
+{"tableNumber":99,"capacity":4,"zone":"MAIN_HALL"}
 
 ### Invalid table (400)
 POST {{base}}/api/tables
@@ -68,3 +68,30 @@ Content-Type: application/json
 
 ### Delete missing table (404)
 DELETE {{base}}/api/tables/999
+
+### Create an order (replace payload with a valid Reservation when testing)
+# POST {{base}}/api/orders
+# Content-Type: application/json
+#
+# {"orderId":"ORD-2026-01","reservation":{},"totalAmount":120.0,"discountAmount":0.0}
+
+### Unsupported nested path
+GET {{base}}/api/tables/1/extra
+
+### Invalid order parameter
+GET {{base}}/api/orders?order=SIDEWAYS
+
+### Invalid JSON content for table
+POST {{base}}/api/tables
+Content-Type: application/json
+
+{"tableNumber":
+
+### Update missing table
+PUT {{base}}/api/tables/999
+Content-Type: application/json
+
+{"tableNumber":999,"capacity":4,"zone":"MAIN_HALL"}
+
+### Delete an existing table (after creating table 99)
+DELETE {{base}}/api/tables/99
