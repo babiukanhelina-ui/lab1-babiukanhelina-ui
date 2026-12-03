@@ -10,15 +10,18 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
  * Creates consistently configured Jackson mappers for API and file storage.
  */
 public final class JacksonConfiguration {
+    private static final ObjectMapper JSON_MAPPER = configure(new ObjectMapper());
+    private static final ObjectMapper YAML_MAPPER = configure(new ObjectMapper(new YAMLFactory()));
+
     private JacksonConfiguration() {
     }
 
     public static ObjectMapper jsonMapper() {
-        return configure(new ObjectMapper());
+        return JSON_MAPPER;
     }
 
     public static ObjectMapper yamlMapper() {
-        return configure(new ObjectMapper(new YAMLFactory()));
+        return YAML_MAPPER;
     }
 
     private static ObjectMapper configure(ObjectMapper mapper) {

@@ -330,4 +330,19 @@ class ApiIntegrationTest {
                 "application/x-www-form-urlencoded").statusCode());
     }
 
+
+    @Test
+    void jsonNullIsRejectedWithBadRequestForPostAndPut() throws Exception {
+        assertEquals(400, send("POST", "/api/tables", "null", "application/json").statusCode());
+        assertEquals(400, send("PUT", "/api/tables/1", "null", "application/json").statusCode());
+        assertEquals(2, tables.size());
+    }
+
+    @Test
+    void unknownApiRootRouteReturnsApiErrorNotJettyHtml() throws Exception {
+        var response = send("GET", "/api/unknown", null, null);
+        assertEquals(404, response.statusCode());
+        assertEquals("Not Found", mapper.readTree(response.body()).get("error").asText());
+    }
+
 }

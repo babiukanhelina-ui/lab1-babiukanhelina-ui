@@ -34,6 +34,9 @@ public final class JsonSupport {
         } catch (JsonProcessingException | IllegalArgumentException exception) {
             throw new ApiException(400, "Bad Request", "Некоректний JSON або структура даних");
         }
+        if (value == null) {
+            throw new ApiException(400, "Bad Request", "JSON-тіло не може бути null");
+        }
         Set<ConstraintViolation<T>> violations = validator.validate(value);
         if (!violations.isEmpty()) {
             List<String> messages = violations.stream()

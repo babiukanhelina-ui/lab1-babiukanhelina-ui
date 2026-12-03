@@ -41,7 +41,7 @@ gradle run
 Невідомі query-параметри відхиляються з 400. Маршрути одного запису та статистики не приймають query-параметрів. Некоректні значення `sort`, `order`, числових фільтрів, `limit` або `offset` повертають 400. Фільтри, сортування та пагінація застосовуються разом.
 
 ## JSON та помилки
-`JsonSupport` і `FileStorage` використовують спільний `JacksonConfiguration`: модуль Java Time, ISO-формат дат і часу та заборону невідомих JSON/YAML-полів. API приймає тільки `Content-Type: application/json`. Усі відповіді з тілом мають `Content-Type: application/json; charset=UTF-8`.
+`JsonSupport` і `FileStorage` використовують спільні, один раз налаштовані екземпляри mapper-ів із `JacksonConfiguration`: модуль Java Time, ISO-формат дат і часу та заборону невідомих JSON/YAML-полів. Усі JSON-тіла, включно з буквальним `null`, перевіряються до передавання в репозиторій. API приймає тільки `Content-Type: application/json`. Усі відповіді з тілом мають `Content-Type: application/json; charset=UTF-8`.
 
 Валідація POST і PUT виконується тим самим екземпляром Jakarta Validator, що й завантаження файлів через `DataLoader`, включно з власними constraint-анотаціями. Якщо є кілька порушень, у `ApiError.violations` повертаються всі повідомлення.
 
