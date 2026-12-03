@@ -63,7 +63,7 @@ class ValidationTest {
 
     @Test
     void orderIdMustMatchPattern() {
-        assertHasField(order("ord-200"), "orderId");
+        assertHasField(order("ord/200"), "orderId");
     }
 
     @Test
