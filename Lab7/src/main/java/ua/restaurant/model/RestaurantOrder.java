@@ -15,8 +15,8 @@ import ua.restaurant.validation.ValidDiscount;
 @ValidDiscount
 public class RestaurantOrder implements Comparable<RestaurantOrder> {
     @NotBlank(message = "Номер замовлення не може бути порожнім")
-    @Size(min = 4, max = 20, message = "Номер замовлення має містити від 4 до 20 символів")
-    @Pattern(regexp = "[A-Z0-9-]+", message = "Номер замовлення може містити лише великі латинські літери, цифри та дефіс")
+    @Size(min = 4, max = 60, message = "Номер замовлення має містити від 4 до 60 символів")
+    @Pattern(regexp = "[\\p{L}\\p{N} ._+#()\\-]+", message = "Номер замовлення містить неприпустимі символи")
     private final String orderId;
 
     @Valid

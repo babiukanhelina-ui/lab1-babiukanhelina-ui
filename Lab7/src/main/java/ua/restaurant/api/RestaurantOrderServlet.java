@@ -56,7 +56,7 @@ public final class RestaurantOrderServlet extends HttpServlet {
         if (!isCollection(req)) throw new ApiException(404, "Not Found", "Маршрут не знайдено");
         RestaurantOrder item = json.readValid(req, RestaurantOrder.class);
         if (!repository.addIfAbsent(item)) throw new ua.restaurant.repository.DuplicateIdentityException(item.getOrderId(), RestaurantOrder.class);
-        res.setHeader("Location", req.getRequestURL().toString() + "/" + item.getOrderId());
+        res.setHeader("Location", req.getRequestURL().toString() + "/" + ApiSupport.encodePathSegment(item.getOrderId()));
         json.write(res, 201, item);
     }
     @Override protected void doPut(HttpServletRequest req, HttpServletResponse res) throws IOException {

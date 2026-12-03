@@ -8,7 +8,11 @@ final class ApiSupport {
         String path = request.getPathInfo();
         if (path == null || path.isEmpty() || path.equals("/")) return null;
         if (!path.startsWith("/") || path.substring(1).contains("/")) return null;
-        return path.substring(1);
+        return java.net.URLDecoder.decode(path.substring(1).replace("+", "%2B"), java.nio.charset.StandardCharsets.UTF_8);
+    }
+    static String encodePathSegment(String value) {
+        return java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8)
+                .replace("+", "%20");
     }
     static int integer(HttpServletRequest request, String key, int fallback, int minimum, int maximum) {
         String raw = request.getParameter(key);
