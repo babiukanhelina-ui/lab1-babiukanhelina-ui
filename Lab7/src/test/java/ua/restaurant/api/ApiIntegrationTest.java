@@ -63,7 +63,10 @@ class ApiIntegrationTest {
     @Test void getCollectionReturnsJsonArray() throws Exception {
         var response = send("GET", "/api/tables", null, null);
         assertEquals(200, response.statusCode());
-        assertTrue(response.headers().firstValue("Content-Type").orElse("").contains("application/json"));
+        assertTrue(response.headers().firstValue("Content-Type").orElse("")
+                .toLowerCase(java.util.Locale.ROOT).contains("application/json"));
+        assertTrue(response.headers().firstValue("Content-Type").orElse("")
+                .toLowerCase(java.util.Locale.ROOT).contains("charset=utf-8"));
         assertEquals(2, mapper.readTree(response.body()).size());
     }
 
@@ -221,6 +224,19 @@ class ApiIntegrationTest {
         var response = send("POST", "/api/orders", invalid, "application/json");
         assertEquals(400, response.statusCode());
         assertTrue(mapper.readTree(response.body()).get("violations").size() > 0);
+        assertEquals(0, orders.size());
+    }
+
+    @Test void invalidOrderDiscountCustomConstraintIsRejected() throws Exception {
+        String invalid = VALID_ORDER.replace("\"discountAmount\":10.0", "\"discountAmount\":200.0");
+        var response = send("POST", "/api/orders", invalid, "application/json");
+        assertEquals(400, response.statusCode());
+        assertTrue(mapper.readTree(response.body()).get("violations").toString().contains("discountAmount"));
+        assertEquals(0, orders.size());
+    }
+
+    @Test void putWithWrongContentTypeReturnsUnsupportedMediaType() throws Exception {
+        assertEquals(415, send("PUT", "/api/tables/1", "{}", "text/plain").statusCode());
     }
 
     @Test void orderCanBeDeleted() throws Exception {

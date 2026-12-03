@@ -30,14 +30,14 @@ Content-Type: application/json
 
 {"tableNumber":99,"capacity":6,"zone":"TERRACE"}
 
-### Delete table (204)
-DELETE {{base}}/api/tables/99
-
 ### Duplicate table (409; run after Create table and before Delete table)
 POST {{base}}/api/tables
 Content-Type: application/json
 
 {"tableNumber":99,"capacity":4,"zone":"MAIN_HALL"}
+
+### Delete table (204)
+DELETE {{base}}/api/tables/99
 
 ### Validation error (400)
 POST {{base}}/api/tables
