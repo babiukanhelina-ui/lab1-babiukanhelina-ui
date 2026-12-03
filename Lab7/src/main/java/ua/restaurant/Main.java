@@ -35,9 +35,9 @@ public final class Main {
             LoadResult tableResult = new DataLoader<>(RestaurantTable.class, validator, tables, RestaurantTable::identity).load(tablesPath);
             LoadResult orderResult = new DataLoader<>(RestaurantOrder.class, validator, orders, RestaurantOrder::getOrderId).load(ordersPath);
             System.out.printf("Столики: прочитано %d, додано %d, відхилено %d%n",
-                    tableResult.read(), tableResult.added(), tableResult.rejected().size());
+                    tableResult.readCount(), tableResult.addedCount(), tableResult.rejected().size());
             System.out.printf("Замовлення: прочитано %d, додано %d, відхилено %d%n",
-                    orderResult.read(), orderResult.added(), orderResult.rejected().size());
+                    orderResult.readCount(), orderResult.addedCount(), orderResult.rejected().size());
             ApiServer server = new ApiServer(configuredPort, tables, orders, new JsonSupport(validator));
             server.start();
             System.out.println("REST API запущено: http://localhost:" + server.port());

@@ -44,7 +44,7 @@ public class GenericRepository<T> {
      * @throws IllegalArgumentException if the item or its identity is invalid
      * @throws DuplicateIdentityException if the identity already exists
      */
-    public void add(T item) {
+    public synchronized void add(T item) {
         String identity = extractIdentity(item, "add");
         if (elements.containsKey(identity)) {
             DuplicateIdentityException exception = new DuplicateIdentityException(identity, type);
@@ -62,7 +62,7 @@ public class GenericRepository<T> {
      * @param item object to add
      * @return true when the object was added; false when its identity already exists
      */
-    public boolean addIfAbsent(T item) {
+    public synchronized boolean addIfAbsent(T item) {
         String identity = extractIdentity(item, "addIfAbsent");
         if (elements.containsKey(identity)) {
             LOGGER.warn("Duplicate identity '{}' ignored for type {}", identity, type.getSimpleName());
@@ -83,7 +83,7 @@ public class GenericRepository<T> {
      * @throws IllegalArgumentException if the collection, an item, or an identity is invalid
      * @throws DuplicateIdentityException if an identity is already stored or repeated in the batch
      */
-    public void addAll(Collection<? extends T> items) {
+    public synchronized void addAll(Collection<? extends T> items) {
         if (items == null) {
             IllegalArgumentException exception =
                     new IllegalArgumentException("Items collection must not be null.");
@@ -113,7 +113,7 @@ public class GenericRepository<T> {
      * @param identity key of the object to remove
      * @return true when an object was removed; false when the identity was not present
      */
-    public boolean removeByIdentity(String identity) {
+    public synchronized boolean removeByIdentity(String identity) {
         String validIdentity = validateIdentity(identity, "remove");
         T removed = elements.remove(validIdentity);
         if (removed == null) {
@@ -132,7 +132,7 @@ public class GenericRepository<T> {
      * @param identity key to search for
      * @return an Optional containing the object, or Optional.empty() when absent
      */
-    public Optional<T> findByIdentity(String identity) {
+    public synchronized Optional<T> findByIdentity(String identity) {
         String validIdentity = validateIdentity(identity, "find");
         T item = elements.get(validIdentity);
         if (item == null) {
@@ -149,7 +149,7 @@ public class GenericRepository<T> {
      *
      * @return a new list containing all stored objects
      */
-    public List<T> findAll() {
+    public synchronized List<T> findAll() {
         LOGGER.info("Returned all {} item(s) from {}", elements.size(), type.getSimpleName());
         return new ArrayList<>(elements.values());
     }
@@ -160,7 +160,7 @@ public class GenericRepository<T> {
      * @param comparator ordering used for the result
      * @return an immutable sorted snapshot of the stored items
      */
-    public List<T> findAllSorted(Comparator<T> comparator) {
+    public synchronized List<T> findAllSorted(Comparator<T> comparator) {
         Objects.requireNonNull(comparator, "comparator must not be null");
         List<T> sorted = elements.values().stream()
                 .sorted(comparator)
@@ -176,7 +176,7 @@ public class GenericRepository<T> {
      * @param order ascending or descending identity order
      * @return an immutable sorted snapshot of the stored items
      */
-    public List<T> findAllSortedByIdentity(SortOrder order) {
+    public synchronized List<T> findAllSortedByIdentity(SortOrder order) {
         Objects.requireNonNull(order, "order must not be null");
         Comparator<Map.Entry<String, T>> comparator = Map.Entry.comparingByKey();
         if (order == SortOrder.DESC) {
@@ -197,10 +197,10 @@ public class GenericRepository<T> {
      *
      * @return a stream backed by the repository's values view
      */
-    public Stream<T> stream() {
+    public synchronized Stream<T> stream() {
         LOGGER.info("Created a stream for {} containing {} item(s)",
                 type.getSimpleName(), elements.size());
-        return elements.values().stream();
+        return new ArrayList<>(elements.values()).stream();
     }
 
     /**
@@ -208,9 +208,34 @@ public class GenericRepository<T> {
      *
      * @return repository size
      */
-    public int size() {
+    public synchronized int size() {
         LOGGER.info("Repository size requested for {}: {}", type.getSimpleName(), elements.size());
         return elements.size();
+    }
+
+    /**
+     * Replaces an existing item with the same identity.
+     *
+     * @param item replacement value
+     * @return true when the identity existed
+     */
+    public synchronized boolean replace(T item) {
+        String identity = extractIdentity(item, "replace");
+        if (!elements.containsKey(identity)) {
+            return false;
+        }
+        elements.put(identity, item);
+        return true;
+    }
+
+    /**
+     * Returns the stable identity of an item.
+     *
+     * @param item item whose identity is requested
+     * @return non-blank identity
+     */
+    public String identityOf(T item) {
+        return extractIdentity(item, "identityOf");
     }
 
     private String extractIdentity(T item, String operation) {

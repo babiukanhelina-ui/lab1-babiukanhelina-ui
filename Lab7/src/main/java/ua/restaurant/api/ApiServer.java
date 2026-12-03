@@ -17,8 +17,8 @@ public final class ApiServer {
         context.setContextPath("/");
         context.addServlet(new ServletHolder(new RestaurantTableServlet(tables, json)), "/api/tables/*");
         context.addServlet(new ServletHolder(new RestaurantOrderServlet(orders, json)), "/api/orders/*");
-        context.addFilter(new FilterHolder(new ErrorHandlingFilter()), "/*", EnumSet.of(DispatcherType.REQUEST));
         context.addFilter(new FilterHolder(new RequestLoggingFilter()), "/*", EnumSet.of(DispatcherType.REQUEST));
+        context.addFilter(new FilterHolder(new ErrorHandlingFilter(json)), "/*", EnumSet.of(DispatcherType.REQUEST));
         server.setHandler(context);
     }
     public void start() throws Exception { server.start(); }

@@ -15,6 +15,8 @@ import java.util.List;
 
 public final class ErrorHandlingFilter implements Filter {
     private static final Logger LOG = LoggerFactory.getLogger(ErrorHandlingFilter.class);
+    private final JsonSupport json;
+    public ErrorHandlingFilter(JsonSupport json) { this.json = json; }
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -24,10 +26,11 @@ public final class ErrorHandlingFilter implements Filter {
         try {
             chain.doFilter(request, response);
             if (res.getStatus() == 404 && !res.isCommitted()) {
-                new JsonSupportHolder().write(res, 404,
-                        new ApiError(404, "Not Found", "Маршрут не знайдено", req.getRequestURI(), List.of()));
+                res.reset();
+                json.write(res, 404, new ApiError(404, "Not Found",
+                        "Маршрут не знайдено", req.getRequestURI(), List.of()));
             }
-        } catch (Throwable ex) {
+        } catch (Exception ex) {
             int status = 500;
             String title = "Internal Server Error";
             String message = "Внутрішня помилка сервера";
@@ -46,18 +49,9 @@ public final class ErrorHandlingFilter implements Filter {
             }
             if (!res.isCommitted()) {
                 res.reset();
-                new JsonSupportHolder().write(res, status,
-                        new ApiError(status, title, message, req.getRequestURI(), violations));
+                json.write(res, status, new ApiError(status, title, message,
+                        req.getRequestURI(), violations));
             }
-        }
-    }
-
-    private static final class JsonSupportHolder {
-        void write(HttpServletResponse response, int status, Object value) throws IOException {
-            response.setStatus(status);
-            response.setCharacterEncoding("UTF-8");
-            response.setContentType("application/json; charset=UTF-8");
-            new com.fasterxml.jackson.databind.ObjectMapper().writeValue(response.getOutputStream(), value);
         }
     }
 }
