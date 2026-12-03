@@ -1,9 +1,6 @@
 package ua.restaurant.io;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,13 +13,8 @@ public class FileStorage<T> {
 
     public FileStorage(Class<T> type) {
         this.type = type;
-        this.json = mapper(new ObjectMapper());
-        this.yaml = mapper(new ObjectMapper(new YAMLFactory()));
-    }
-
-    private ObjectMapper mapper(ObjectMapper mapper) {
-        return mapper.registerModule(new JavaTimeModule())
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        this.json = JacksonConfiguration.jsonMapper();
+        this.yaml = JacksonConfiguration.yamlMapper();
     }
 
     public List<T> load(Path path) throws IOException {
@@ -32,7 +24,9 @@ public class FileStorage<T> {
 
     public void save(Path path, List<T> values) throws IOException {
         Path parent = path.toAbsolutePath().getParent();
-        if (parent != null) Files.createDirectories(parent);
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
         mapperFor(path).writerWithDefaultPrettyPrinter().writeValue(path.toFile(), values);
     }
 

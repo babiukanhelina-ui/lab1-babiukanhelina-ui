@@ -24,6 +24,7 @@ import ua.restaurant.repository.RestaurantTableRepository;
 class ApiIntegrationTest {
     private ValidatorFactory factory;
     private RestaurantTableRepository tables;
+    private RestaurantOrderRepository orders;
     private ApiServer server;
     private HttpClient client;
     private ObjectMapper mapper;
@@ -33,9 +34,10 @@ class ApiIntegrationTest {
     void setUp() throws Exception {
         factory = Validation.buildDefaultValidatorFactory();
         tables = new RestaurantTableRepository();
+        orders = new RestaurantOrderRepository();
         tables.add(new RestaurantTable(1, 2, TableZone.MAIN_HALL));
         tables.add(new RestaurantTable(2, 6, TableZone.TERRACE));
-        server = new ApiServer(0, tables, new RestaurantOrderRepository(),
+        server = new ApiServer(0, tables, orders,
                 new JsonSupport(factory.getValidator()));
         server.start();
         base = "http://localhost:" + server.port();
@@ -225,6 +227,75 @@ class ApiIntegrationTest {
         assertEquals(201, send("POST", "/api/orders", VALID_ORDER, "application/json").statusCode());
         assertEquals(204, send("DELETE", "/api/orders/ORD-2026-01", null, null).statusCode());
         assertEquals(404, send("GET", "/api/orders/ORD-2026-01", null, null).statusCode());
+    }
+
+
+    @Test
+    void serverUsesAvailablePortWhenConfiguredWithZero() {
+        assertTrue(server.port() > 0);
+    }
+
+    @Test
+    void unknownQueryParametersAreRejectedOnItemAndStatsRoutes() throws Exception {
+        assertEquals(400, send("GET", "/api/tables/1?unexpected=true", null, null).statusCode());
+        assertEquals(400, send("GET", "/api/tables/stats?unexpected=true", null, null).statusCode());
+    }
+
+    @Test
+    void unknownJsonPropertiesAreRejected() throws Exception {
+        String body = "{\"tableNumber\":3,\"capacity\":4,\"zone\":\"MAIN_HALL\",\"unexpected\":true}";
+        assertEquals(400, send("POST", "/api/tables", body, "application/json").statusCode());
+        assertEquals(2, tables.size());
+    }
+
+    @Test
+    void unsupportedMethodOnUnknownNestedPathReturnsNotFound() throws Exception {
+        assertEquals(404, send("PATCH", "/api/tables/1/extra", "", null).statusCode());
+    }
+
+    @Test
+    void orderCanBeUpdatedAndIdentityMustMatch() throws Exception {
+        assertEquals(201, send("POST", "/api/orders", VALID_ORDER, "application/json").statusCode());
+        String updated = VALID_ORDER.replace("\"totalAmount\":120.0", "\"totalAmount\":150.0");
+        var response = send("PUT", "/api/orders/ORD-2026-01", updated, "application/json");
+        assertEquals(200, response.statusCode());
+        assertEquals(150.0, orders.findByIdentity("ORD-2026-01").orElseThrow().getTotalAmount());
+
+        String wrongIdentity = updated.replace("ORD-2026-01", "ORD-2026-02");
+        assertEquals(400, send("PUT", "/api/orders/ORD-2026-01", wrongIdentity, "application/json").statusCode());
+    }
+
+    @Test
+    void orderSearchFiltersUseRepositorySearchMethods() throws Exception {
+        assertEquals(201, send("POST", "/api/orders", VALID_ORDER, "application/json").statusCode());
+        var response = send("GET", "/api/orders?q=ORD&minAmount=100&maxAmount=150", null, null);
+        assertEquals(200, response.statusCode());
+        assertEquals(1, mapper.readTree(response.body()).size());
+    }
+
+    @Test
+    void orderIdentitySupportsCyrillicSpacesAndPlusSign() throws Exception {
+        String localizedOrder = VALID_ORDER.replace("ORD-2026-01", "ЗАМОВЛЕННЯ +1");
+        var created = send("POST", "/api/orders", localizedOrder, "application/json");
+        assertEquals(201, created.statusCode());
+
+        String encodedId = java.net.URLEncoder.encode(
+                "ЗАМОВЛЕННЯ +1", java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
+        assertTrue(created.headers().firstValue("Location").orElse("").endsWith("/" + encodedId));
+        assertEquals(200, send("GET", "/api/orders/" + encodedId, null, null).statusCode());
+    }
+
+    @Test
+    void invalidOrderDirectionReturnsBadRequest() throws Exception {
+        assertEquals(400, send("GET", "/api/orders?order=SIDEWAYS", null, null).statusCode());
+    }
+
+    @Test
+    void tableZoneFilterWorksWithCapacityRange() throws Exception {
+        var response = send("GET", "/api/tables?zone=TERRACE&minCapacity=1&maxCapacity=8", null, null);
+        JsonNode rows = mapper.readTree(response.body());
+        assertEquals(1, rows.size());
+        assertEquals(2, rows.get(0).get("tableNumber").asInt());
     }
 
 }
