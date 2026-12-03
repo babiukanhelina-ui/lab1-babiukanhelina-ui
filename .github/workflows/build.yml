@@ -20,3 +20,11 @@ jobs:
 
       - name: Build
         run: ./gradlew build --no-daemon
+
+      - name: Build and test Lab 4 project
+        working-directory: Lab4
+        run: ../gradlew clean test build --no-daemon
+
+      - name: Run SearchBenchmark
+        working-directory: Lab4
+        run: ../gradlew runSearchBenchmark --no-daemon
