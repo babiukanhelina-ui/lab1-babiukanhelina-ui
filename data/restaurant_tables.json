@@ -1,0 +1,97 @@
+[
+  {
+    "tableNumber": 1,
+    "capacity": 2,
+    "zone": "MAIN_HALL"
+  },
+  {
+    "tableNumber": 2,
+    "capacity": 4,
+    "zone": "TERRACE"
+  },
+  {
+    "tableNumber": 3,
+    "capacity": 6,
+    "zone": "VIP"
+  },
+  {
+    "tableNumber": 4,
+    "capacity": 8,
+    "zone": "BAR"
+  },
+  {
+    "tableNumber": 5,
+    "capacity": 10,
+    "zone": "MAIN_HALL"
+  },
+  {
+    "tableNumber": 6,
+    "capacity": 2,
+    "zone": "TERRACE"
+  },
+  {
+    "tableNumber": 7,
+    "capacity": 4,
+    "zone": "VIP"
+  },
+  {
+    "tableNumber": 8,
+    "capacity": 6,
+    "zone": "BAR"
+  },
+  {
+    "tableNumber": 9,
+    "capacity": 8,
+    "zone": "MAIN_HALL"
+  },
+  {
+    "tableNumber": 10,
+    "capacity": 10,
+    "zone": "TERRACE"
+  },
+  {
+    "tableNumber": 11,
+    "capacity": 2,
+    "zone": "VIP"
+  },
+  {
+    "tableNumber": 12,
+    "capacity": 4,
+    "zone": "BAR"
+  },
+  {
+    "tableNumber": 13,
+    "capacity": 6,
+    "zone": "MAIN_HALL"
+  },
+  {
+    "tableNumber": 14,
+    "capacity": 8,
+    "zone": "TERRACE"
+  },
+  {
+    "tableNumber": 15,
+    "capacity": 10,
+    "zone": "VIP"
+  },
+  {
+    "tableNumber": 0,
+    "capacity": 4,
+    "zone": "VIP"
+  },
+  {
+    "tableNumber": 16,
+    "capacity": 0,
+    "zone": "TERRACE"
+  },
+  {
+    "tableNumber": 17,
+    "capacity": 4,
+    "zone": null
+  },
+  {
+    "tableNumber": 1,
+    "capacity": 4,
+    "zone": "VIP"
+  }
+]

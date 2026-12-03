@@ -1,40 +1,167 @@
-# Лабораторна робота №6 — файли, серіалізація та валідація
+# Лабораторна робота №1 — варіант 2
 
-**Предметна область:** система бронювання столиків у ресторані.  
-**Варіант:** той самий, що й у попередніх лабораторних роботах.
+Основи Java та модифікатори доступу.
+
+![build](https://github.com/Java-Fall2026/lab1-babiukanhelina-ui/actions/workflows/build.yml/badge.svg)
+
+- Умова: https://github.com/Java-Univer-2025/Java-Univer-2025.github.io/blob/main/lab-01/README.md
+- Домени та поля: https://github.com/Java-Univer-2025/Java-Univer-2025.github.io/blob/main/lab-01/tasks_2025_domains.md
+
+## Предметна область
+
+Варіант 2 — **бронювання столиків у ресторані** (`ua.restaurant`). Реалізовано чотири сутності з профілю: `Customer`, `RestaurantTable`, `Reservation`, `RestaurantOrder`.
+
+## Структура
+
+```text
+src/main/java/
+├── ua/common/BaseEntity.java          готовий клас, не змінюйте
+└── ua/restaurant/
+    ├── Main.java                      демонстраційний клас
+    ├── model/
+    │   ├── Customer.java
+    │   ├── RestaurantTable.java
+    │   ├── Reservation.java
+    │   └── RestaurantOrder.java
+    └── util/
+        ├── ValidationHelper.java      package-private
+        ├── FormatHelper.java          package-private
+        └── RestaurantUtils.java       public
+```
+
+`BaseEntity.java` залишено без змін. Усі чотири сутності успадковують `BaseEntity` та викликають `super()`.
+
+## Поля та правила доменного профілю
+
+- `Customer`: `phone` — непорожній 🔑; `name` — непорожній; `email` — непорожній і містить `@`.
+- `RestaurantTable`: `tableNumber` — від 1 до 200 🔑; `capacity` — від 1 до 20; `zone` — `MAIN_HALL`, `TERRACE`, `VIP`, `BAR`.
+- `Reservation`: `customer` і `table` — не `null`; `reservationDate`, `startTime`, `endTime` — не `null`; `endTime` пізніше `startTime`; `guestCount` — від 1 до місткості столика; `status` ✎ — `PENDING`, `CONFIRMED`, `SEATED`, `COMPLETED`, `CANCELLED`.
+- `RestaurantOrder`: `orderId` — непорожній 🔑; `reservation` — не `null`; `totalAmount` — не менше 0; `discountAmount` ✎ — від 0 до `totalAmount`.
+
+Для `Reservation`, яка позначена в профілі як сутність без готового ключа 🔑❓, обрано складену identity: **столик + дата + час початку + час завершення**. Два бронювання вважаються рівними, якщо вони описують той самий часовий слот того самого столика; клієнт, статус і кількість гостей не змінюють identity слота.
+
+## Модифікатори доступу та створення об'єктів
+
+- Поля сутностей — `private`; сеттери є лише для полів із позначкою ✎: `Reservation.status` і `RestaurantOrder.discountAmount`.
+- `Customer` і `Reservation` мають `private` конструктори та публічні фабричні методи `of(...)`.
+- `RestaurantTable` і `RestaurantOrder` створюються публічними конструкторами.
+- `ValidationHelper` і `FormatHelper` — package-private; `RestaurantUtils` — `public`.
+- Переліки нормалізуються до `UPPERCASE`; помилки валідації кидають `IllegalArgumentException` з очікуваним і отриманим значеннями.
+- Кожна сутність реалізує `equals()`, `hashCode()` і `toString()`; `createdAt` не входить до identity.
+
+## Обчислювані методи
+
+- `RestaurantUtils.durationMinutes(Reservation)` — тривалість бронювання у хвилинах.
+- `RestaurantUtils.finalAmount(RestaurantOrder)` — сума замовлення мінус знижка.
+
+## Як зібрати і запустити
+
+Потрібен **JDK 21**. Перевірте в PowerShell:
+
+```powershell
+java -version
+javac -version
+```
+
+У Windows відкрийте PowerShell у кореневій папці проєкту, де розташовано `gradlew.bat`, і виконайте:
+
+```powershell
+.\gradlew.bat clean build
+.\gradlew.bat run
+```
+
+У Linux/macOS:
+
+```bash
+./gradlew clean build
+./gradlew run
+```
+
+Перед запуском у `build.gradle` налаштовано:
+
+```groovy
+application {
+    mainClass = 'ua.restaurant.Main'
+}
+```
+
+## Частина про AI
+
+Відомості про використання AI, недоліки первинної версії, внесені виправлення та критичну оцінку наведено у файлі `AI.md`.
+
+## GitHub Actions
+
+Після кожного push запускається workflow `.github/workflows/build.yml`, який встановлює Temurin JDK 21 і виконує `./gradlew build --no-daemon`. Зелений бейдж вище означає, що CI-збірка пройшла.
+
+## Чекліст здачі
+
+- [x] Усі сутності успадковують `BaseEntity` та викликають `super()`.
+- [x] Поля приватні; сеттери лише для позначених у профілі `✎`.
+- [x] Два класи мають приватні конструктори й фабричні `of(...)`.
+- [x] Валідація в конструкторах і сеттерах повідомляє очікуване та отримане значення.
+- [x] `ValidationHelper` і `FormatHelper` — package-private; `RestaurantUtils` — public.
+- [x] Реалізовано два обчислювані методи з профілю.
+- [x] Кожна сутність має `equals()`, `hashCode()`, `toString()`.
+- [x] `Main` демонструє успішні та невдалі сценарії.
+- [x] `AI.md` заповнено.
+- [ ] Зелений бейдж GitHub Actions після push.
+
+## Здача
+
+Код у цьому репозиторії + захист 5 хвилин. Без захисту робота не зарахована.
+
+
+---
+
+# Лабораторна робота № 4 — Generics та Generic Repository
+
+Проєкт ЛР4 збережений окремо у папці [Lab4](./Lab4/), щоб не змінювати початкову структуру ЛР1. Він продовжує ресторанну предметну область попередніх робіт.
 
 ## Реалізація
 
-- Використано дві сутності з ЛР5: `RestaurantTable` та `RestaurantOrder`. Замовлення зберігає пов'язаний об'єкт `Reservation`, а не лише дату; у бронюванні також зберігаються клієнт, столик, дата, часовий інтервал, кількість гостей і статус.
-- `FileStorage<T>` читає та записує списки об'єктів у JSON і YAML. Формат вибирається через `DataFormat` за розширенням `.json`, `.yaml` або `.yml`; невідоме розширення спричиняє `IllegalArgumentException`.
-- Jackson 2.x використовує узгоджені версії `jackson-databind`, `jackson-dataformat-yaml` і `jackson-datatype-jsr310`. Дати та час серіалізуються рядками ISO-8601.
-- Файли даних розміщені в кореневому каталозі `data/`. У кожному форматному файлі є щонайменше 15 записів, три різні порушення правил валідації та дублікат ідентичності. `data/broken.json` навмисно містить синтаксичну помилку.
-- Шляхи до файлів задаються в `Lab6/src/main/resources/app.properties`. Клас `AppProperties` перевіряє наявність кожного ключа й називає відсутній ключ у повідомленні винятку.
-- Для сутностей та вкладених об'єктів застосовано стандартні Jakarta Validation constraints з українськими повідомленнями. Каскадна перевірка `@Valid` дозволяє перевіряти поля бронювання, клієнта й столика.
-- Класові анотації `@ValidReservationTime`, `@ValidGuestCount` і `@ValidDiscount` з власними `ConstraintValidator` перевіряють часовий інтервал бронювання, відповідність кількості гостей місткості столика та обмеження знижки сумою замовлення.
-- `DataLoader<T>` перевіряє кожен запис окремо, додає лише валідні записи до доменного репозиторію ЛР5, відхиляє порушення, дублікати та null-записи й повертає `LoadResult`.
-- Помилки читання файлу (зокрема синтаксично зіпсованого або відсутнього) повертаються як відхилення й не зупиняють обробку інших файлів. SLF4J записує підсумок для кожного файлу та окремий рядок для кожного відхиленого запису.
+- Функціональний інтерфейс `IdentityExtractor<T>` та узагальнений `GenericRepository<T>` на основі `Map<String, T>`.
+- Операції додавання, пакетного додавання, пошуку за ідентифікатором, видалення, перевірки дублікатів та отримання захисної копії.
+- Перевірка на чотирьох доменних типах: `Customer`, `RestaurantTable`, `Reservation` і `RestaurantOrder`.
+- Логування SLF4J + Logback, JUnit 5 тести та бенчмарк пошуку Map проти List.
 
-## Конструктори та валідація
+Докладний опис, структура, тестування та інструкції запуску: [Lab4/README.md](./Lab4/README.md).
 
-Ручні перевірки предметних обмежень, які дублюють Jakarta Validation, прибрано з конструкторів доменних об'єктів. Конструктори залишено для присвоєння полів, а Jackson створює об'єкти через явно позначені `@JsonCreator` конструктори та `@JsonProperty`; після десеріалізації `DataLoader` запускає Bean Validation і збирає порушення, не припиняючи перевірку на першій помилці.
-
-## Запуск і тести
+## Запуск ЛР4 у Windows PowerShell
 
 З кореня репозиторію:
+
 ```powershell
-.\gradlew -p Lab6 clean test
-.\gradlew -p Lab6 run
+Set-Location .\Lab4
+..\gradlew.bat clean test build
+..\gradlew.bat run
+..\gradlew.bat runSearchBenchmark
 ```
 
-Або з каталогу `Lab6`:
+Для роботи потрібен JDK 21.
+
+
+---
+
+# Лабораторна робота № 5 — Comparable, Comparator та Stream API
+
+Проєкт ЛР5 розміщено окремо в [Lab5](./Lab5/). Він продовжує ту саму ресторанну предметну область, використовує узагальнений репозиторій і додає два доменні репозиторії.
+
+## Реалізація
+
+- Доменні `RestaurantTableRepository` і `RestaurantOrderRepository`, що успадковують `GenericRepository<T>`.
+- Природний порядок `Comparable<T>`, багаторівневі компаратори та сортування ідентифікаторів `ASC` / `DESC`.
+- Пошук через Stream API, `Optional`, групування `groupingBy`, підрахунок та агрегація.
+- Демонстрація `TreeSet`, одноразовості Stream, логування й 21 тест JUnit 5.
+
+Повний опис і спосіб запуску: [Lab5/README.md](./Lab5/README.md).
+
+## Запуск ЛР5 у Windows PowerShell
+
+З кореня репозиторію:
+
 ```powershell
-..\gradlew clean test
-..\gradlew run
+.\gradlew.bat -p .\Lab5 clean test build
+.\gradlew.bat -p .\Lab5 run
 ```
 
-Тести JUnit 5 використовують `@TempDir` для тимчасових файлів. Перевіряються JSON/YAML round-trip, ISO-дати, підтримувані й невідомі розширення, стандартні constraints та власні правила, каскадна валідація, відхилення невалідних записів і дублікатів, пошкоджений/відсутній файл та відсутній ключ у `Properties`.
-
-## Використання ШІ
-
-Лабораторну роботу я виконувала самостійно: опрацьовувала вимоги, працювала з класами та файлами даних, перевіряла роботу програми й тестів. ChatGPT використовувала як допоміжний інструмент для уточнення окремих моментів завдання, пояснення помилок, перевірки рішень і рекомендацій щодо виправлень. Запропоновані рекомендації я аналізувала та застосовувала під час доопрацювання проєкту. Остаточний результат перевіряла самостійно й маю бути готова пояснити реалізацію під час захисту. Деталі наведено у файлі `AI.md`.
+Потрібен JDK 21.

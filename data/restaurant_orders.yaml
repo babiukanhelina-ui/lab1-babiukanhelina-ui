@@ -1,0 +1,323 @@
+- orderId: "ORD-001"
+  reservation:
+    customer:
+      phone: "+380501234501"
+      name: "Guest 1"
+      email: "guest1@example.com"
+    table:
+      tableNumber: 1
+      capacity: 2
+      zone: "MAIN_HALL"
+    reservationDate: "2026-11-01"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 550
+  discountAmount: 26
+- orderId: "ORD-002"
+  reservation:
+    customer:
+      phone: "+380501234502"
+      name: "Guest 2"
+      email: "guest2@example.com"
+    table:
+      tableNumber: 2
+      capacity: 4
+      zone: "TERRACE"
+    reservationDate: "2026-11-02"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 600
+  discountAmount: 27
+- orderId: "ORD-003"
+  reservation:
+    customer:
+      phone: "+380501234503"
+      name: "Guest 3"
+      email: "guest3@example.com"
+    table:
+      tableNumber: 3
+      capacity: 6
+      zone: "VIP"
+    reservationDate: "2026-11-03"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 650
+  discountAmount: 28
+- orderId: "ORD-004"
+  reservation:
+    customer:
+      phone: "+380501234504"
+      name: "Guest 4"
+      email: "guest4@example.com"
+    table:
+      tableNumber: 4
+      capacity: 8
+      zone: "BAR"
+    reservationDate: "2026-11-04"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 700
+  discountAmount: 29
+- orderId: "ORD-005"
+  reservation:
+    customer:
+      phone: "+380501234505"
+      name: "Guest 5"
+      email: "guest5@example.com"
+    table:
+      tableNumber: 5
+      capacity: 10
+      zone: "MAIN_HALL"
+    reservationDate: "2026-11-05"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 750
+  discountAmount: 30
+- orderId: "ORD-006"
+  reservation:
+    customer:
+      phone: "+380501234506"
+      name: "Guest 6"
+      email: "guest6@example.com"
+    table:
+      tableNumber: 6
+      capacity: 2
+      zone: "TERRACE"
+    reservationDate: "2026-11-06"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 800
+  discountAmount: 31
+- orderId: "ORD-007"
+  reservation:
+    customer:
+      phone: "+380501234507"
+      name: "Guest 7"
+      email: "guest7@example.com"
+    table:
+      tableNumber: 7
+      capacity: 4
+      zone: "VIP"
+    reservationDate: "2026-11-07"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 850
+  discountAmount: 32
+- orderId: "ORD-008"
+  reservation:
+    customer:
+      phone: "+380501234508"
+      name: "Guest 8"
+      email: "guest8@example.com"
+    table:
+      tableNumber: 8
+      capacity: 6
+      zone: "BAR"
+    reservationDate: "2026-11-08"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 900
+  discountAmount: 33
+- orderId: "ORD-009"
+  reservation:
+    customer:
+      phone: "+380501234509"
+      name: "Guest 9"
+      email: "guest9@example.com"
+    table:
+      tableNumber: 9
+      capacity: 8
+      zone: "MAIN_HALL"
+    reservationDate: "2026-11-09"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 950
+  discountAmount: 34
+- orderId: "ORD-010"
+  reservation:
+    customer:
+      phone: "+380501234510"
+      name: "Guest 10"
+      email: "guest10@example.com"
+    table:
+      tableNumber: 10
+      capacity: 10
+      zone: "TERRACE"
+    reservationDate: "2026-11-10"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 1000
+  discountAmount: 35
+- orderId: "ORD-011"
+  reservation:
+    customer:
+      phone: "+380501234511"
+      name: "Guest 11"
+      email: "guest11@example.com"
+    table:
+      tableNumber: 11
+      capacity: 2
+      zone: "VIP"
+    reservationDate: "2026-11-11"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 1050
+  discountAmount: 36
+- orderId: "ORD-012"
+  reservation:
+    customer:
+      phone: "+380501234512"
+      name: "Guest 12"
+      email: "guest12@example.com"
+    table:
+      tableNumber: 12
+      capacity: 4
+      zone: "BAR"
+    reservationDate: "2026-11-12"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 1100
+  discountAmount: 37
+- orderId: "ORD-013"
+  reservation:
+    customer:
+      phone: "+380501234513"
+      name: "Guest 13"
+      email: "guest13@example.com"
+    table:
+      tableNumber: 13
+      capacity: 6
+      zone: "MAIN_HALL"
+    reservationDate: "2026-11-13"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 1150
+  discountAmount: 38
+- orderId: "ORD-014"
+  reservation:
+    customer:
+      phone: "+380501234514"
+      name: "Guest 14"
+      email: "guest14@example.com"
+    table:
+      tableNumber: 14
+      capacity: 8
+      zone: "TERRACE"
+    reservationDate: "2026-11-14"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 1200
+  discountAmount: 39
+- orderId: "ORD-015"
+  reservation:
+    customer:
+      phone: "+380501234515"
+      name: "Guest 15"
+      email: "guest15@example.com"
+    table:
+      tableNumber: 15
+      capacity: 10
+      zone: "VIP"
+    reservationDate: "2026-11-15"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 1250
+  discountAmount: 40
+- orderId: "ord-016"
+  reservation:
+    customer:
+      phone: "+380501234514"
+      name: "Guest 14"
+      email: "guest14@example.com"
+    table:
+      tableNumber: 14
+      capacity: 8
+      zone: "TERRACE"
+    reservationDate: "2026-11-14"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 1200
+  discountAmount: 39
+- orderId: "ORD-017"
+  reservation:
+    customer:
+      phone: "+380501234515"
+      name: "Guest 15"
+      email: "not-an-email"
+    table:
+      tableNumber: 15
+      capacity: 10
+      zone: "VIP"
+    reservationDate: "2026-11-15"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 1250
+  discountAmount: 40
+- orderId: "ORD-018"
+  reservation:
+    customer:
+      phone: "+380501234515"
+      name: "Guest 15"
+      email: "guest15@example.com"
+    table:
+      tableNumber: 15
+      capacity: 10
+      zone: "VIP"
+    reservationDate: "2026-11-15"
+    startTime: "20:00:00"
+    endTime: "19:00:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 1250
+  discountAmount: 40
+- orderId: "ORD-001"
+  reservation:
+    customer:
+      phone: "+380501234501"
+      name: "Guest 1"
+      email: "guest1@example.com"
+    table:
+      tableNumber: 1
+      capacity: 2
+      zone: "MAIN_HALL"
+    reservationDate: "2026-11-01"
+    startTime: "18:00:00"
+    endTime: "19:30:00"
+    guestCount: 2
+    status: "CONFIRMED"
+  totalAmount: 999
+  discountAmount: 26

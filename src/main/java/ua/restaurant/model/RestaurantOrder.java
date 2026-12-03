@@ -1,57 +1,58 @@
 package ua.restaurant.model;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
+import ua.common.BaseEntity;
+import ua.restaurant.util.RestaurantUtils;
+
 import java.util.Objects;
-import ua.restaurant.validation.ValidDiscount;
 
-@ValidDiscount
-public class RestaurantOrder implements Comparable<RestaurantOrder> {
-    @NotBlank(message = "Номер замовлення не може бути порожнім")
-    @Size(min = 4, max = 20, message = "Номер замовлення має містити від 4 до 20 символів")
-    @Pattern(regexp = "[A-Z0-9-]+", message = "Номер замовлення може містити лише великі латинські літери, цифри та дефіс")
+/** Order linked to a reservation. Natural identity: order ID. */
+public class RestaurantOrder extends BaseEntity {
+
     private final String orderId;
-
-    @Valid
-    @NotNull(message = "Необхідно вказати бронювання")
     private final Reservation reservation;
-
-    @Positive(message = "Сума замовлення має бути більшою за нуль")
     private final double totalAmount;
+    private double discountAmount;
 
-    @PositiveOrZero(message = "Знижка не може бути від'ємною")
-    private final double discountAmount;
-
-    @JsonCreator
-    public RestaurantOrder(
-            @JsonProperty("orderId") String orderId,
-            @JsonProperty("reservation") Reservation reservation,
-            @JsonProperty("totalAmount") double totalAmount,
-            @JsonProperty("discountAmount") double discountAmount) {
-        this.orderId = orderId;
-        this.reservation = reservation;
-        this.totalAmount = totalAmount;
-        this.discountAmount = discountAmount;
+    public RestaurantOrder(String orderId, Reservation reservation,
+                           double totalAmount, double discountAmount) {
+        super();
+        this.orderId = RestaurantUtils.requireNotBlank(orderId, "Order ID");
+        this.reservation = RestaurantUtils.requireNotNull(reservation, "Reservation");
+        this.totalAmount = RestaurantUtils.requireNonNegative(totalAmount, "Total amount");
+        setDiscountAmount(discountAmount);
     }
 
-    public String getOrderId() { return orderId; }
-    public Reservation getReservation() { return reservation; }
-    public double getTotalAmount() { return totalAmount; }
-    public double getDiscountAmount() { return discountAmount; }
+    public String getOrderId() {
+        return orderId;
+    }
+
+    public Reservation getReservation() {
+        return reservation;
+    }
+
+    public double getTotalAmount() {
+        return totalAmount;
+    }
+
+    public double getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public final void setDiscountAmount(double discountAmount) {
+        this.discountAmount = RestaurantUtils.requireInRange(
+                discountAmount, 0.0, totalAmount, "Discount amount");
+    }
 
     @Override
     public boolean equals(Object object) {
-        if (this == object) return true;
-        if (object == null || getClass() != object.getClass()) return false;
+        if (this == object) {
+            return true;
+        }
+        if (object == null || getClass() != object.getClass()) {
+            return false;
+        }
         RestaurantOrder that = (RestaurantOrder) object;
-        return Objects.equals(orderId, that.orderId);
+        return orderId.equals(that.orderId);
     }
 
     @Override
@@ -60,7 +61,14 @@ public class RestaurantOrder implements Comparable<RestaurantOrder> {
     }
 
     @Override
-    public int compareTo(RestaurantOrder other) {
-        return orderId.compareTo(other.orderId);
+    public String toString() {
+        return "RestaurantOrder{" +
+                "orderId='" + orderId + '\'' +
+                ", reservationDate=" + reservation.getReservationDate() +
+                ", tableNumber=" + reservation.getTable().getTableNumber() +
+                ", totalAmount=" + RestaurantUtils.formatMoney(totalAmount) +
+                ", discountAmount=" + RestaurantUtils.formatMoney(discountAmount) +
+                ", createdAt=" + createdAt +
+                '}';
     }
 }

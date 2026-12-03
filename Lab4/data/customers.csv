@@ -1,0 +1,9 @@
+phone,name,email
++380501234567,Olena Hnatiuk,olena@example.com
+,Empty Phone,empty@example.com
++380671112233,Andrii Koval,andrii.example.com
++380931234567, Iryna Shevchenko ,IRYNA@EXAMPLE.COM
++380991112233,Petro Bondar,petro@example.com,EXTRA
++380631234567,Maria Tkachenko,maria@example.com
++380731234567,Oleh Melnyk,oleh@example.com
++380501234567,Duplicate Lab4 Customer,duplicate.lab4@example.com

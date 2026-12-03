@@ -1,0 +1,11 @@
+tableNumber,capacity,zone
+1,4,MAIN_HALL
+2,2,TERRACE
+201,4,VIP
+3,abc,BAR
+4,6,GARDEN
+5,8,VIP
+6,4,MAIN_HALL,EXTRA
+7,0,BAR
+8,3,TERRACE
+9,5,BAR

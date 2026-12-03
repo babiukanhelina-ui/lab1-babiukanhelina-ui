@@ -1,0 +1,25 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+group = 'ua.restaurant'
+version = '1.0.0'
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+repositories { mavenCentral() }
+dependencies {
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.19.2'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.2'
+    implementation 'org.hibernate.validator:hibernate-validator:8.0.2.Final'
+    implementation 'org.glassfish.expressly:expressly:5.0.0'
+    implementation 'org.slf4j:slf4j-api:2.0.20'
+    runtimeOnly 'ch.qos.logback:logback-classic:1.6.8'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.5'
+}
+application { mainClass = 'ua.restaurant.Main' }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-parameters']
+}
+tasks.named('test') { useJUnitPlatform() }
