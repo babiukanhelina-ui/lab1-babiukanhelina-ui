@@ -72,6 +72,12 @@ GET {{base}}/api/tables/999
 ### Unsupported method on known route (405)
 PATCH {{base}}/api/tables
 
+### PUT on collection (405)
+PUT {{base}}/api/tables
+
+### DELETE on collection (405)
+DELETE {{base}}/api/tables
+
 ### Unsupported method on unknown nested path (404)
 PATCH {{base}}/api/tables/1/extra
 

@@ -298,4 +298,12 @@ class ApiIntegrationTest {
         assertEquals(2, rows.get(0).get("tableNumber").asInt());
     }
 
+
+    @Test
+    void methodsNotSupportedForKnownResourceShapeReturnMethodNotAllowed() throws Exception {
+        assertEquals(405, send("POST", "/api/tables/1", "{}", "application/json").statusCode());
+        assertEquals(405, send("PUT", "/api/tables", "{}", "application/json").statusCode());
+        assertEquals(405, send("DELETE", "/api/tables", null, null).statusCode());
+    }
+
 }

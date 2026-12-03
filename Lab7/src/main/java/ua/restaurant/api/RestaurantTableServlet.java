@@ -110,7 +110,7 @@ public final class RestaurantTableServlet extends HttpServlet {
             throw new ApiException(405, "Method Not Allowed", "Метод не підтримується для цього маршруту");
         }
         if (!isCollection(request)) {
-            throw new ApiException(404, "Not Found", "Маршрут не знайдено");
+            throw new ApiException(405, "Method Not Allowed", "POST дозволено лише для колекції столиків");
         }
 
         RestaurantTable table = json.readValid(request, RestaurantTable.class);
@@ -131,7 +131,7 @@ public final class RestaurantTableServlet extends HttpServlet {
 
         String identity = ApiSupport.identity(request);
         if (identity == null) {
-            throw new ApiException(404, "Not Found", "Маршрут не знайдено");
+            throw new ApiException(405, "Method Not Allowed", "PUT дозволено лише для конкретного столика");
         }
 
         RestaurantTable table = json.readValid(request, RestaurantTable.class);
@@ -152,7 +152,10 @@ public final class RestaurantTableServlet extends HttpServlet {
         }
 
         String identity = ApiSupport.identity(request);
-        if (identity == null || !repository.removeByIdentity(identity)) {
+        if (identity == null) {
+            throw new ApiException(405, "Method Not Allowed", "DELETE дозволено лише для конкретного столика");
+        }
+        if (!repository.removeByIdentity(identity)) {
             throw new ApiException(404, "Not Found", "Столик не знайдено");
         }
         response.setStatus(204);
