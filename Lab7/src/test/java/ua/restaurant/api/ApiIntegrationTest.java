@@ -33,7 +33,7 @@ class ApiIntegrationTest {
     void setUp() throws Exception {
         factory = Validation.buildDefaultValidatorFactory();
         tables = new RestaurantTableRepository();
-        tables.add(new RestaurantTable(1, 2, TableZone.MAIN));
+        tables.add(new RestaurantTable(1, 2, TableZone.MAIN_HALL));
         tables.add(new RestaurantTable(2, 6, TableZone.TERRACE));
         server = new ApiServer(0, tables, new RestaurantOrderRepository(),
                 new JsonSupport(factory.getValidator()));
@@ -179,4 +179,52 @@ class ApiIntegrationTest {
             assertEquals(7, conflicts);
         }
     }
+
+    private static final String VALID_ORDER = """
+            {
+              "orderId":"ORD-2026-01",
+              "reservation":{
+                "customer":{"phone":"+380501234567","name":"Test Customer","email":"test@example.com"},
+                "table":{"tableNumber":4,"capacity":4,"zone":"MAIN_HALL"},
+                "reservationDate":"2026-12-04",
+                "startTime":"18:00:00",
+                "endTime":"20:00:00",
+                "guestCount":2,
+                "status":"CONFIRMED"
+              },
+              "totalAmount":120.0,
+              "discountAmount":10.0
+            }
+            """;
+
+    @Test void ordersCollectionAndStatsAreAvailable() throws Exception {
+        assertEquals(200, send("GET", "/api/orders", null, null).statusCode());
+        assertEquals(200, send("GET", "/api/orders/stats", null, null).statusCode());
+    }
+
+    @Test void orderCanBeCreatedAndFetchedById() throws Exception {
+        var created = send("POST", "/api/orders", VALID_ORDER, "application/json");
+        assertEquals(201, created.statusCode());
+        assertTrue(created.headers().firstValue("Location").orElse("").endsWith("/ORD-2026-01"));
+        assertEquals(200, send("GET", "/api/orders/ORD-2026-01", null, null).statusCode());
+    }
+
+    @Test void duplicateOrderReturnsConflict() throws Exception {
+        assertEquals(201, send("POST", "/api/orders", VALID_ORDER, "application/json").statusCode());
+        assertEquals(409, send("POST", "/api/orders", VALID_ORDER, "application/json").statusCode());
+    }
+
+    @Test void invalidNestedReservationIsRejected() throws Exception {
+        String invalid = VALID_ORDER.replace("\"guestCount\":2", "\"guestCount\":9");
+        var response = send("POST", "/api/orders", invalid, "application/json");
+        assertEquals(400, response.statusCode());
+        assertTrue(mapper.readTree(response.body()).get("violations").size() > 0);
+    }
+
+    @Test void orderCanBeDeleted() throws Exception {
+        assertEquals(201, send("POST", "/api/orders", VALID_ORDER, "application/json").statusCode());
+        assertEquals(204, send("DELETE", "/api/orders/ORD-2026-01", null, null).statusCode());
+        assertEquals(404, send("GET", "/api/orders/ORD-2026-01", null, null).statusCode());
+    }
+
 }
