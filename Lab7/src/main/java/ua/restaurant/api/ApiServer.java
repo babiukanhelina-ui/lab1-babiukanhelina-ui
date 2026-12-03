@@ -24,6 +24,7 @@ public final class ApiServer {
     }
     public void start() throws Exception { server.start(); }
     public void stop() throws Exception { server.stop(); }
+    public void join() throws InterruptedException { server.join(); }
     public int port() {
         return ((org.eclipse.jetty.server.ServerConnector) server.getConnectors()[0]).getLocalPort();
     }
