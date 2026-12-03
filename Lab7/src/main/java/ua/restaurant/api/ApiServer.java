@@ -17,6 +17,7 @@ public final class ApiServer {
         context.setContextPath("/");
         context.addServlet(new ServletHolder(new RestaurantTableServlet(tables, json)), "/api/tables/*");
         context.addServlet(new ServletHolder(new RestaurantOrderServlet(orders, json)), "/api/orders/*");
+        context.addServlet(new ServletHolder(new ApiNotFoundServlet()), "/api/*");
         context.addFilter(new FilterHolder(new RequestLoggingFilter()), "/*", EnumSet.of(DispatcherType.REQUEST));
         context.addFilter(new FilterHolder(new ErrorHandlingFilter(json)), "/*", EnumSet.of(DispatcherType.REQUEST));
         server.setHandler(context);
