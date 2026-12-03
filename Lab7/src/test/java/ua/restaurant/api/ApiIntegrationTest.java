@@ -322,4 +322,12 @@ class ApiIntegrationTest {
         assertEquals(405, send("DELETE", "/api/tables", null, null).statusCode());
     }
 
+
+    @Test
+    void formEncodedBodyReturnsUnsupportedMediaTypeInsteadOfParameterError() throws Exception {
+        assertEquals(415, send("POST", "/api/tables",
+                "tableNumber=3&capacity=4&zone=MAIN_HALL",
+                "application/x-www-form-urlencoded").statusCode());
+    }
+
 }

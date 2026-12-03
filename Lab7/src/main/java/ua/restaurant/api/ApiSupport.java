@@ -36,7 +36,8 @@ final class ApiSupport {
     }
 
     static void validateNoQueryParams(HttpServletRequest request) {
-        if (!request.getParameterMap().isEmpty()) {
+        String query = request.getQueryString();
+        if (query != null && !query.isBlank()) {
             throw new ApiException(400, "Bad Request", "Цей маршрут не приймає параметрів запиту");
         }
     }
