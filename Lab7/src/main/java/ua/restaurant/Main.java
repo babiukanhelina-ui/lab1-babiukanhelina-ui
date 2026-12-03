@@ -54,7 +54,6 @@ public final class Main {
         try {
             server.start();
             System.out.println("REST API запущено: http://localhost:" + server.port());
-            server.join();
         } catch (Exception exception) {
             validatorFactory.close();
             throw exception;
@@ -72,6 +71,8 @@ public final class Main {
                 validatorFactory.close();
             }
         }, "restaurant-api-shutdown"));
+
+        server.join();
     }
 
     private static void printLoadSummary(String label, LoadResult result) {
