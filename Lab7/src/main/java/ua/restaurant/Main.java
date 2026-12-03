@@ -30,8 +30,8 @@ public final class Main {
         Path savedOrders = Path.of(properties.getProperty("saved.orders.path"));
         RestaurantTableRepository tables = new RestaurantTableRepository();
         RestaurantOrderRepository orders = new RestaurantOrderRepository();
-        try (var factory = Validation.buildDefaultValidatorFactory()) {
-            Validator validator = factory.getValidator();
+        var factory = Validation.buildDefaultValidatorFactory();
+        Validator validator = factory.getValidator();
             LoadResult tableResult = new DataLoader<>(RestaurantTable.class, validator, tables, RestaurantTable::identity).load(tablesPath);
             LoadResult orderResult = new DataLoader<>(RestaurantOrder.class, validator, orders, RestaurantOrder::getOrderId).load(ordersPath);
             System.out.printf("Столики: прочитано %d, додано %d, відхилено %d%n",
@@ -41,7 +41,7 @@ public final class Main {
             ApiServer server = new ApiServer(configuredPort, tables, orders, new JsonSupport(validator));
             server.start();
             System.out.println("REST API запущено: http://localhost:" + server.port());
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 try {
                     server.stop();
                     new FileStorage<>(RestaurantTable.class).save(savedTables, tables.findAll());
@@ -49,8 +49,9 @@ public final class Main {
                     System.out.println("Дані збережено.");
                 } catch (Exception exception) {
                     System.err.println("Не вдалося зберегти дані: " + exception.getMessage());
+                } finally {
+                    factory.close();
                 }
             }));
-        }
     }
 }

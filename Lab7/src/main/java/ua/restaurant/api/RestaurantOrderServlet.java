@@ -33,6 +33,7 @@ public final class RestaurantOrderServlet extends HttpServlet {
                     () -> new ApiException(404, "Not Found", "Замовлення не знайдено"));
             json.write(res, 200, item); return;
         }
+        if (!isCollection(req)) throw new ApiException(404, "Not Found", "Маршрут не знайдено");
         ApiSupport.validateParams(req, "sort", "order", "limit", "offset", "q", "minAmount", "maxAmount");
         String sort = req.getParameter("sort");
         Comparator<RestaurantOrder> comparator = comparators.getOrDefault(sort == null ? "id" : sort, null);
@@ -52,7 +53,7 @@ public final class RestaurantOrderServlet extends HttpServlet {
         json.write(res, 200, result);
     }
     @Override protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
-        if (req.getPathInfo() != null) throw new ApiException(404, "Not Found", "Маршрут не знайдено");
+        if (!isCollection(req)) throw new ApiException(404, "Not Found", "Маршрут не знайдено");
         RestaurantOrder item = json.readValid(req, RestaurantOrder.class);
         if (!repository.addIfAbsent(item)) throw new ua.restaurant.repository.DuplicateIdentityException(item.getOrderId(), RestaurantOrder.class);
         res.setHeader("Location", req.getRequestURL().toString() + "/" + item.getOrderId());
@@ -71,6 +72,10 @@ public final class RestaurantOrderServlet extends HttpServlet {
         if (id == null) throw new ApiException(404, "Not Found", "Маршрут не знайдено");
         if (!repository.removeByIdentity(id)) throw new ApiException(404, "Not Found", "Замовлення не знайдено");
         res.setStatus(204);
+    }
+    private static boolean isCollection(HttpServletRequest req) {
+        String path = req.getPathInfo();
+        return path == null || path.isEmpty() || path.equals("/");
     }
     @Override protected void service(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         if (!List.of("GET","POST","PUT","DELETE").contains(req.getMethod()))

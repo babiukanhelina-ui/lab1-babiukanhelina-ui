@@ -1,0 +1,182 @@
+package ua.restaurant.api;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.validation.Validation;
+import jakarta.validation.ValidatorFactory;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executors;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import ua.restaurant.model.RestaurantTable;
+import ua.restaurant.model.TableZone;
+import ua.restaurant.repository.RestaurantOrderRepository;
+import ua.restaurant.repository.RestaurantTableRepository;
+
+class ApiIntegrationTest {
+    private ValidatorFactory factory;
+    private RestaurantTableRepository tables;
+    private ApiServer server;
+    private HttpClient client;
+    private ObjectMapper mapper;
+    private String base;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        factory = Validation.buildDefaultValidatorFactory();
+        tables = new RestaurantTableRepository();
+        tables.add(new RestaurantTable(1, 2, TableZone.MAIN));
+        tables.add(new RestaurantTable(2, 6, TableZone.TERRACE));
+        server = new ApiServer(0, tables, new RestaurantOrderRepository(),
+                new JsonSupport(factory.getValidator()));
+        server.start();
+        base = "http://localhost:" + server.port();
+        client = HttpClient.newHttpClient();
+        mapper = new ObjectMapper();
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        if (server != null) server.stop();
+        if (factory != null) factory.close();
+    }
+
+    private HttpResponse<String> send(String method, String path, String body, String contentType)
+            throws Exception {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(base + path));
+        if (contentType != null) builder.header("Content-Type", contentType);
+        if (body == null) builder.method(method, HttpRequest.BodyPublishers.noBody());
+        else builder.method(method, HttpRequest.BodyPublishers.ofString(body));
+        return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test void getCollectionReturnsJsonArray() throws Exception {
+        var response = send("GET", "/api/tables", null, null);
+        assertEquals(200, response.statusCode());
+        assertTrue(response.headers().firstValue("Content-Type").orElse("").contains("application/json"));
+        assertEquals(2, mapper.readTree(response.body()).size());
+    }
+
+    @Test void getByIdReturnsTable() throws Exception {
+        var response = send("GET", "/api/tables/1", null, null);
+        assertEquals(200, response.statusCode());
+        assertEquals(1, mapper.readTree(response.body()).get("tableNumber").asInt());
+    }
+
+    @Test void missingIdReturnsApiError() throws Exception {
+        var response = send("GET", "/api/tables/99", null, null);
+        assertEquals(404, response.statusCode());
+        assertEquals("Not Found", mapper.readTree(response.body()).get("error").asText());
+    }
+
+    @Test void postCreatesAndReturnsLocation() throws Exception {
+        var response = send("POST", "/api/tables",
+                "{\"tableNumber\":3,\"capacity\":4,\"zone\":\"MAIN\"}", "application/json");
+        assertEquals(201, response.statusCode());
+        assertTrue(response.headers().firstValue("Location").orElse("").endsWith("/3"));
+        assertEquals(200, send("GET", "/api/tables/3", null, null).statusCode());
+    }
+
+    @Test void duplicatePostReturnsConflict() throws Exception {
+        String body = "{\"tableNumber\":3,\"capacity\":4,\"zone\":\"MAIN\"}";
+        assertEquals(201, send("POST", "/api/tables", body, "application/json").statusCode());
+        assertEquals(409, send("POST", "/api/tables", body, "application/json").statusCode());
+    }
+
+    @Test void invalidPostReturnsValidationDetailsAndDoesNotMutateRepository() throws Exception {
+        var response = send("POST", "/api/tables",
+                "{\"tableNumber\":0,\"capacity\":-1,\"zone\":null}", "application/json");
+        assertEquals(400, response.statusCode());
+        assertTrue(mapper.readTree(response.body()).get("violations").size() >= 2);
+        assertEquals(2, tables.size());
+    }
+
+    @Test void malformedJsonReturnsBadRequest() throws Exception {
+        assertEquals(400, send("POST", "/api/tables", "{", "application/json").statusCode());
+    }
+
+    @Test void wrongContentTypeReturnsUnsupportedMediaType() throws Exception {
+        assertEquals(415, send("POST", "/api/tables", "hello", "text/plain").statusCode());
+    }
+
+    @Test void putReplacesExistingItem() throws Exception {
+        var response = send("PUT", "/api/tables/1",
+                "{\"tableNumber\":1,\"capacity\":5,\"zone\":\"MAIN\"}", "application/json");
+        assertEquals(200, response.statusCode());
+        assertEquals(5, tables.findByIdentity("1").orElseThrow().capacity());
+    }
+
+    @Test void putRejectsIdentityMismatch() throws Exception {
+        assertEquals(400, send("PUT", "/api/tables/1",
+                "{\"tableNumber\":2,\"capacity\":5,\"zone\":\"MAIN\"}", "application/json").statusCode());
+    }
+
+    @Test void deleteReturnsNoContentAndRemovesItem() throws Exception {
+        assertEquals(204, send("DELETE", "/api/tables/1", null, null).statusCode());
+        assertEquals(404, send("GET", "/api/tables/1", null, null).statusCode());
+    }
+
+    @Test void unsupportedMethodReturnsMethodNotAllowedApiError() throws Exception {
+        var response = send("PATCH", "/api/tables", "", null);
+        assertEquals(405, response.statusCode());
+        assertEquals("Method Not Allowed", mapper.readTree(response.body()).get("error").asText());
+    }
+
+    @Test void sortDescendingReversesOrder() throws Exception {
+        var response = send("GET", "/api/tables?sort=capacity&order=DESC", null, null);
+        JsonNode rows = mapper.readTree(response.body());
+        assertEquals(6, rows.get(0).get("capacity").asInt());
+        assertEquals(2, rows.get(1).get("capacity").asInt());
+    }
+
+    @Test void unknownSortReturnsBadRequest() throws Exception {
+        assertEquals(400, send("GET", "/api/tables?sort=unknown", null, null).statusCode());
+    }
+
+    @Test void filtersAndPaginationCanBeCombined() throws Exception {
+        var response = send("GET", "/api/tables?minCapacity=3&maxCapacity=8&limit=1&offset=0", null, null);
+        JsonNode rows = mapper.readTree(response.body());
+        assertEquals(1, rows.size());
+        assertEquals(6, rows.get(0).get("capacity").asInt());
+    }
+
+    @Test void invalidLimitReturnsBadRequest() throws Exception {
+        assertEquals(400, send("GET", "/api/tables?limit=-5", null, null).statusCode());
+    }
+
+    @Test void statsEndpointReturnsAggregates() throws Exception {
+        var response = send("GET", "/api/tables/stats", null, null);
+        assertEquals(200, response.statusCode());
+        assertEquals(2, mapper.readTree(response.body()).get("count").asInt());
+    }
+
+    @Test void unknownNestedPathReturnsNotFound() throws Exception {
+        assertEquals(404, send("GET", "/api/tables/1/extra", null, null).statusCode());
+    }
+
+    @Test void concurrentDuplicatePostsHaveExactlyOneWinner() throws Exception {
+        String body = "{\"tableNumber\":77,\"capacity\":4,\"zone\":\"MAIN\"}";
+        try (var executor = Executors.newFixedThreadPool(8)) {
+            List<java.util.concurrent.Future<Integer>> results = new ArrayList<>();
+            for (int i = 0; i < 8; i++) {
+                results.add(executor.submit(() -> send("POST", "/api/tables", body, "application/json").statusCode()));
+            }
+            int created = 0, conflicts = 0;
+            for (var result : results) {
+                int status = result.get();
+                if (status == 201) created++;
+                if (status == 409) conflicts++;
+            }
+            assertEquals(1, created);
+            assertEquals(7, conflicts);
+        }
+    }
+}
