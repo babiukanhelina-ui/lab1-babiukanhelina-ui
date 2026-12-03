@@ -345,4 +345,17 @@ class ApiIntegrationTest {
         assertEquals("Not Found", mapper.readTree(response.body()).get("error").asText());
     }
 
+
+    @Test
+    void postToCollectionWithTrailingSlashBuildsCleanLocationHeader() throws Exception {
+        var response = send("POST", "/api/tables/",
+                "{\"tableNumber\":3,\"capacity\":4,\"zone\":\"MAIN_HALL\"}",
+                "application/json");
+        assertEquals(201, response.statusCode());
+        assertTrue(response.headers().firstValue("Location").orElse("")
+                .endsWith("/api/tables/3"));
+        assertFalse(response.headers().firstValue("Location").orElse("")
+                .contains("//3"));
+    }
+
 }

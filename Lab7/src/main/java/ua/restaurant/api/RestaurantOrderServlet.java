@@ -111,8 +111,7 @@ public final class RestaurantOrderServlet extends HttpServlet {
             throw new DuplicateIdentityException(order.getOrderId(), RestaurantOrder.class);
         }
 
-        response.setHeader("Location", request.getRequestURL() + "/"
-                + ApiSupport.encodePathSegment(order.getOrderId()));
+        response.setHeader("Location", ApiSupport.location(request, repository.identityOf(order)));
         json.write(response, 201, order);
     }
 

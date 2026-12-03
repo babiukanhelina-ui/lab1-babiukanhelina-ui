@@ -66,6 +66,9 @@ GET {{base}}/api/tables?unknown=value
 ### Unknown resource path (404)
 GET {{base}}/api/tables/1/extra
 
+### Unknown API route (404)
+GET {{base}}/api/unknown
+
 ### Missing table (404)
 GET {{base}}/api/tables/999
 

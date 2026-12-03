@@ -118,7 +118,7 @@ public final class RestaurantTableServlet extends HttpServlet {
             throw new DuplicateIdentityException(table.identity(), RestaurantTable.class);
         }
 
-        response.setHeader("Location", request.getRequestURL() + "/" + table.identity());
+        response.setHeader("Location", ApiSupport.location(request, repository.identityOf(table)));
         json.write(response, 201, table);
     }
 

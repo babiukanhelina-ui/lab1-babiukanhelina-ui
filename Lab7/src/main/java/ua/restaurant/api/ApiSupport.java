@@ -25,6 +25,14 @@ final class ApiSupport {
                 .replace("+", "%20");
     }
 
+    static String location(HttpServletRequest request, String identity) {
+        String base = request.getRequestURL().toString();
+        while (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+        return base + "/" + encodePathSegment(identity);
+    }
+
     static void validateResourcePath(HttpServletRequest request) {
         String path = request.getPathInfo();
         if (path == null || path.isEmpty() || "/".equals(path) || "/stats".equals(path)) {
