@@ -1,60 +1,31 @@
 package ua.restaurant.model;
 
-import ua.common.BaseEntity;
-import ua.restaurant.util.RestaurantUtils;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
-import java.util.Objects;
+public record RestaurantTable(
+        @Min(value = 1, message = "Номер столика має бути не меншим за 1")
+        @Max(value = 200, message = "Номер столика не може перевищувати 200")
+        int tableNumber,
+        @Positive(message = "Місткість столика має бути додатною")
+        @Max(value = 20, message = "Місткість столика не може перевищувати 20")
+        int capacity,
+        @NotNull(message = "Необхідно вказати зону ресторану")
+        TableZone zone) implements Comparable<RestaurantTable> {
 
-/** Restaurant table. Natural identity: table number. */
-public class RestaurantTable extends BaseEntity {
-
-    private final int tableNumber;
-    private final int capacity;
-    private final String zone;
-
-    public RestaurantTable(int tableNumber, int capacity, String zone) {
-        super();
-        this.tableNumber = RestaurantUtils.requireInRange(tableNumber, 1, 200, "Table number");
-        this.capacity = RestaurantUtils.requireInRange(capacity, 1, 20, "Table capacity");
-        this.zone = RestaurantUtils.validateZone(zone);
-    }
-
-    public int getTableNumber() {
-        return tableNumber;
-    }
-
-    public int getCapacity() {
-        return capacity;
-    }
-
-    public String getZone() {
-        return zone;
+    public String identity() {
+        return Integer.toString(tableNumber);
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
+    public int compareTo(RestaurantTable other) {
+        int byNumber = Integer.compare(tableNumber, other.tableNumber);
+        if (byNumber != 0) {
+            return byNumber;
         }
-        if (object == null || getClass() != object.getClass()) {
-            return false;
-        }
-        RestaurantTable that = (RestaurantTable) object;
-        return tableNumber == that.tableNumber;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(tableNumber);
-    }
-
-    @Override
-    public String toString() {
-        return "RestaurantTable{" +
-                "tableNumber=" + tableNumber +
-                ", capacity=" + capacity +
-                ", zone='" + zone + '\'' +
-                ", createdAt=" + createdAt +
-                '}';
+        int byCapacity = Integer.compare(capacity, other.capacity);
+        return byCapacity != 0 ? byCapacity : zone.compareTo(other.zone);
     }
 }

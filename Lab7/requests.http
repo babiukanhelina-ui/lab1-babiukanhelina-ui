@@ -1,0 +1,70 @@
+@base = http://localhost:8080
+
+### List tables
+GET {{base}}/api/tables
+
+### Sort tables descending
+GET {{base}}/api/tables?sort=capacity&order=DESC&limit=10&offset=0
+
+### Filter tables
+GET {{base}}/api/tables?zone=MAIN&minCapacity=2&maxCapacity=8&q=1
+
+### Table statistics
+GET {{base}}/api/tables/stats
+
+### Missing table
+GET {{base}}/api/tables/999
+
+### Invalid query parameter
+GET {{base}}/api/tables?limit=-5
+
+### Unknown sort field
+GET {{base}}/api/tables?sort=unknown
+
+### Create table
+POST {{base}}/api/tables
+Content-Type: application/json
+
+{"tableNumber":99,"capacity":4,"zone":"MAIN"}
+
+### Duplicate table (409 after first request)
+POST {{base}}/api/tables
+Content-Type: application/json
+
+{"tableNumber":99,"capacity":4,"zone":"MAIN"}
+
+### Invalid table (400)
+POST {{base}}/api/tables
+Content-Type: application/json
+
+{"tableNumber":0,"capacity":-1,"zone":null}
+
+### Wrong content type (415)
+POST {{base}}/api/tables
+Content-Type: text/plain
+
+not json
+
+### Unsupported method (405)
+PATCH {{base}}/api/tables
+
+### List orders
+GET {{base}}/api/orders
+
+### Sort and filter orders
+GET {{base}}/api/orders?sort=amount&order=DESC&minAmount=10&maxAmount=500&q=ORD
+
+### Order statistics
+GET {{base}}/api/orders/stats
+
+### Missing order (404)
+GET {{base}}/api/orders/NO-SUCH-ID
+
+### Broken JSON (400)
+POST {{base}}/api/orders
+Content-Type: application/json
+
+{"orderId":
+
+### Delete missing table (404)
+DELETE {{base}}/api/tables/999
